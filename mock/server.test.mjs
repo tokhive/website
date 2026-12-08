@@ -28,7 +28,8 @@ test("anonymous model prices match Hive's public response contract", async (t) =
     assert.deepEqual(Object.keys(model).sort(), ["cache_mode", "capabilities", "context_window", "id", "minimum_input_price", "minimum_prices", "name", "official_input_price", "official_prices", "platform", "protocol"]);
     assert.equal(typeof model.id, "string");
     assert.equal(typeof model.name, "string");
-    assert.ok(["anthropic", "openai"].includes(model.platform));
+    assert.ok(["anthropic", "openai", "google"].includes(model.platform));
+    assert.ok(["responses", "messages", "gemini"].includes(model.protocol));
     assert.match(model.official_input_price, /^\d+(\.\d+)?$/);
     assert.equal(model.official_prices.input, model.official_input_price);
     assert.match(model.official_prices.output, /^\d+(\.\d+)?$/);

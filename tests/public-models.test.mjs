@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { test } from "node:test";
 import { createMockServer } from "../mock/server.mjs";
 import fixture from "../mock/models.json" with { type: "json" };
-import { comparePrices, estimateModelCost, fetchModelPrices, formatContextWindow, formatInputPrice, modelPlatformLabel, modelSavings, offeredFirst, parseModelPrices, platformOrder, priceDifference, showsNoSupply } from "../lib/public-models.ts";
+import { comparePrices, estimateModelCost, fetchModelPrices, formatContextWindow, formatInputPrice, modelPlatformLabel, modelSavings, offeredFirst, parseModelPrices, platformOrder, priceDifference, quickStartCurl, showsNoSupply } from "../lib/public-models.ts";
 
 async function start(t, scenario) {
   const server = createMockServer({ scenario });
@@ -46,6 +46,8 @@ test("invalid API data cannot silently display incorrect prices", () => {
     (body) => { body.models[0].context_window = -1; },
     (body) => { body.models[0].capabilities = ["coding", "coding"]; },
     (body) => { delete body.models[0].official_prices.cache_read; },
+    (body) => { delete body.models[0].protocol; },
+    (body) => { body.models[0].protocol = ""; },
   ]) {
     const body = structuredClone(fixture);
     change(body);
@@ -121,4 +123,25 @@ test("only Anthropic models leave missing capacity blank", () => {
   assert.equal(showsNoSupply("openai"), true);
   assert.equal(showsNoSupply("google"), true);
   assert.equal(showsNoSupply("anthropic"), false);
+});
+
+test("Gemini models are listed and a protocol added after the page was built leaves only its models out", () => {
+  const gemini = parseModelPrices(fixture).models.find((model) => model.protocol === "gemini");
+  assert.equal(gemini?.platform, "google");
+  const body = structuredClone(fixture);
+  body.models.push({ id: "future-model", protocol: "realtime", prices: "in a shape this page has never seen" });
+  assert.deepEqual(parseModelPrices(body).models.map((model) => model.id), fixture.models.map((model) => model.id));
+});
+
+test("quick start calls each model through the API Hive serves it on", () => {
+  const messages = quickStartCurl({ id: "claude-sonnet-4", protocol: "messages" });
+  assert.match(messages, /^curl https:\/\/api\.tokhive\.ai\/anthropic\/v1\/messages /);
+  assert.match(messages, /x-api-key: \$HIVE_API_KEY/);
+  assert.match(messages, /"model":"claude-sonnet-4","max_tokens":/);
+  const gemini = quickStartCurl({ id: "gemini-3.8-flash", protocol: "gemini" });
+  assert.match(gemini, /^curl https:\/\/api\.tokhive\.ai\/gemini\/v1beta\/models\/gemini-3\.8-flash:generateContent /);
+  assert.match(gemini, /x-goog-api-key: \$HIVE_API_KEY/);
+  const responses = quickStartCurl({ id: "o3", protocol: "responses" });
+  assert.match(responses, /^curl https:\/\/api\.tokhive\.ai\/v1\/chat\/completions /);
+  assert.match(responses, /"model":"o3"/);
 });
