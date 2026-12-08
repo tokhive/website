@@ -118,6 +118,30 @@
       }
     },
     {
+      "id": "gemini-3.8-flash",
+      "name": "Gemini 3.8 Flash",
+      "platform": "google",
+      "official_input_price": "0.5",
+      "minimum_input_price": "0.425",
+      "protocol": "gemini",
+      "cache_mode": "read",
+      "context_window": 1048576,
+      "capabilities": [
+        "vision",
+        "long_context"
+      ],
+      "official_prices": {
+        "input": "0.5",
+        "output": "3",
+        "cache_read": "0.05"
+      },
+      "minimum_prices": {
+        "input": "0.425",
+        "output": "2.55",
+        "cache_read": "0.0425"
+      }
+    },
+    {
       "id": "gpt-5",
       "name": "GPT-5",
       "platform": "openai",

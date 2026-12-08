@@ -4,13 +4,17 @@ export type PublicModelPrice = {
   platform: string;
   official_input_price: string | null;
   minimum_input_price: string | null;
-  protocol: "responses" | "messages";
+  protocol: Protocol;
   cache_mode: "none" | "read" | "read_write";
   context_window: number | null;
   capabilities: string[];
   official_prices: ModelPrices;
   minimum_prices: ModelPrices | null;
 };
+
+/** The APIs Hive serves a model through; a model on any other is left out of the list. */
+export const PROTOCOLS = ["responses", "messages", "gemini"] as const;
+export type Protocol = typeof PROTOCOLS[number];
 
 export const PRICE_ITEMS = ["input", "output", "cache_read", "cache_write_5m", "cache_write_1h"] as const;
 export type PriceItem = typeof PRICE_ITEMS[number];
@@ -41,17 +45,22 @@ export function parseModelPrices(data: unknown): PublicModelPrices {
     throw new Error("Invalid model prices response");
   }
   const ids = new Set<string>();
-  const models = data.models.map((model: unknown): PublicModelPrice => {
-    if (!model || typeof model !== "object" ||
-      !("id" in model) || typeof model.id !== "string" || !model.id || ids.has(model.id) ||
+  const models = data.models.flatMap((model: unknown): PublicModelPrice[] => {
+    if (!model || typeof model !== "object" || !("protocol" in model) ||
+      typeof model.protocol !== "string" || !model.protocol) {
+      throw new Error("Invalid model prices response");
+    }
+    // A protocol Hive added after this page was built: show the models we know
+    // how to describe rather than none at all.
+    if (!(PROTOCOLS as readonly string[]).includes(model.protocol)) return [];
+    if (!("id" in model) || typeof model.id !== "string" || !model.id || ids.has(model.id) ||
       !("name" in model) || typeof model.name !== "string" || !model.name ||
       !("platform" in model) || typeof model.platform !== "string" || !model.platform ||
       !("official_input_price" in model) || !isPrice(model.official_input_price) ||
       !("minimum_input_price" in model) || !isPrice(model.minimum_input_price)) {
       throw new Error("Invalid model prices response");
     }
-    if (!("protocol" in model) || (model.protocol !== "responses" && model.protocol !== "messages") ||
-      !("cache_mode" in model) || !["none", "read", "read_write"].includes(String(model.cache_mode)) ||
+    if (!("cache_mode" in model) || !["none", "read", "read_write"].includes(String(model.cache_mode)) ||
       !("context_window" in model) || (model.context_window !== null &&
         (typeof model.context_window !== "number" || !Number.isSafeInteger(model.context_window) || model.context_window <= 0)) ||
       !("capabilities" in model) || !Array.isArray(model.capabilities) ||
@@ -69,13 +78,13 @@ export function parseModelPrices(data: unknown): PublicModelPrices {
       throw new Error("Invalid model prices response");
     }
     ids.add(model.id);
-    return {
+    return [{
       id: model.id, name: model.name, platform: model.platform,
       official_input_price: model.official_input_price,
       minimum_input_price: model.minimum_input_price,
-      protocol: model.protocol, cache_mode: cacheMode, context_window: model.context_window,
+      protocol: model.protocol as Protocol, cache_mode: cacheMode, context_window: model.context_window,
       capabilities: model.capabilities, official_prices: official, minimum_prices: minimum,
-    };
+    }];
   });
   return { currency: "USD", unit: "per_1m_tokens", models };
 }
@@ -202,4 +211,29 @@ export function platformColor(platform: string): string {
 export function modelPlatformLabel(platform: string): string {
   const labels: Record<string, string> = { anthropic: "Anthropic", openai: "OpenAI", google: "Google" };
   return Object.hasOwn(labels, platform) ? labels[platform] : platform;
+}
+
+/** A request to try `model` through the API Hive serves it on, as the docs show it. */
+export function quickStartCurl(model: Pick<PublicModelPrice, "id" | "protocol">): string {
+  switch (model.protocol) {
+    case "messages":
+      return [
+        "curl https://api.tokhive.ai/anthropic/v1/messages \\",
+        '  -H "x-api-key: $HIVE_API_KEY" \\',
+        '  -H "anthropic-version: 2023-06-01" \\',
+        `  -d '{"model":"${model.id}","max_tokens":1024,"messages":[…]}'`,
+      ].join("\n");
+    case "gemini":
+      return [
+        `curl https://api.tokhive.ai/gemini/v1beta/models/${model.id}:generateContent \\`,
+        '  -H "x-goog-api-key: $HIVE_API_KEY" \\',
+        `  -d '{"contents":[…]}'`,
+      ].join("\n");
+    case "responses":
+      return [
+        "curl https://api.tokhive.ai/v1/chat/completions \\",
+        '  -H "Authorization: Bearer $HIVE_API_KEY" \\',
+        `  -d '{"model":"${model.id}","messages":[…]}'`,
+      ].join("\n");
+  }
 }
