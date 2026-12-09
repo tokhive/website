@@ -330,10 +330,15 @@ function Savings({ model }: { model: Model }) {
 function PriceSummary({ model }: { model: Model }) {
   const t = useTranslations("Models.explorer");
   const common = useTranslations("Common");
+  const ours = model.minimum_prices, official = model.official_prices;
+  // An image model's images are billed at a price of their own, beside input and output.
+  const image = model.kind === "image";
   return (
     <span className="flex flex-col gap-[3px] font-mono">
-      <span>{model.minimum_prices === null ? common("comingBackSoon") : `${priceLabel(model.minimum_prices.input)} / ${priceLabel(model.minimum_prices.output)}`}</span>
-      <span className="text-xs text-muted-2">{t("official", { input: priceLabel(model.official_prices.input), output: priceLabel(model.official_prices.output) })}</span>
+      <span>{ours === null ? common("comingBackSoon") : `${priceLabel(ours.input)} / ${priceLabel(ours.output)}`}</span>
+      {image && ours !== null && <span>{t("imageOutput", { price: priceLabel(ours.output_image) })}</span>}
+      <span className="text-xs text-muted-2">{t("official", { input: priceLabel(official.input), output: priceLabel(official.output) })}</span>
+      {image && <span className="text-xs text-muted-2">{t("officialImageOutput", { price: priceLabel(official.output_image) })}</span>}
     </span>
   );
 }

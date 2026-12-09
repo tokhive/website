@@ -5,6 +5,8 @@ export type PublicModelPrice = {
   official_input_price: string | null;
   minimum_input_price: string | null;
   protocol: Protocol;
+  /** What the model produces, as Hive names it: "text", or "image" for one that also bills the images it outputs. */
+  kind: string;
   cache_mode: "none" | "read" | "read_write";
   context_window: number | null;
   capabilities: string[];
@@ -16,9 +18,26 @@ export type PublicModelPrice = {
 export const PROTOCOLS = ["responses", "messages", "gemini"] as const;
 export type Protocol = typeof PROTOCOLS[number];
 
-export const PRICE_ITEMS = ["input", "output", "cache_read", "cache_write_5m", "cache_write_1h"] as const;
+/** Every item this page can price, in the order a model's prices are listed. */
+export const PRICE_ITEMS = ["input", "output", "output_image", "cache_read", "cache_write_5m", "cache_write_1h"] as const;
 export type PriceItem = typeof PRICE_ITEMS[number];
 export type ModelPrices = Partial<Record<PriceItem, string | null>>;
+
+/**
+ * The items Hive prices for a model: input and output, the cache items its
+ * cache mode adds, and for an image model the image tokens it outputs, which
+ * its vendor charges apart from text.
+ */
+function billedItems(cacheMode: PublicModelPrice["cache_mode"], kind: string): PriceItem[] {
+  return PRICE_ITEMS.filter((item) => {
+    switch (item) {
+      case "input": case "output": return true;
+      case "output_image": return kind === "image";
+      case "cache_read": return cacheMode !== "none";
+      case "cache_write_5m": case "cache_write_1h": return cacheMode === "read_write";
+    }
+  });
+}
 
 export type PublicModelPrices = {
   currency: "USD";
@@ -29,6 +48,12 @@ export type PublicModelPrices = {
 const decimal = /^\d+(?:\.\d+)?$/;
 const isPrice = (value: unknown): value is string | null =>
   value === null || (typeof value === "string" && decimal.test(value));
+
+/** Whether a price table prices an item outside `items`. */
+function pricesAnotherItem(value: unknown, items: readonly PriceItem[]): boolean {
+  return !!value && typeof value === "object" && !Array.isArray(value) &&
+    Object.keys(value).some((key) => !(items as readonly string[]).includes(key));
+}
 
 function parsePriceTable(value: unknown, items: readonly PriceItem[]): ModelPrices {
   if (!value || typeof value !== "object") throw new Error("Invalid model prices response");
@@ -56,6 +81,7 @@ export function parseModelPrices(data: unknown): PublicModelPrices {
     if (!("id" in model) || typeof model.id !== "string" || !model.id || ids.has(model.id) ||
       !("name" in model) || typeof model.name !== "string" || !model.name ||
       !("platform" in model) || typeof model.platform !== "string" || !model.platform ||
+      !("kind" in model) || typeof model.kind !== "string" || !model.kind ||
       !("official_input_price" in model) || !isPrice(model.official_input_price) ||
       !("minimum_input_price" in model) || !isPrice(model.minimum_input_price)) {
       throw new Error("Invalid model prices response");
@@ -70,8 +96,11 @@ export function parseModelPrices(data: unknown): PublicModelPrices {
       throw new Error("Invalid model prices response");
     }
     const cacheMode = model.cache_mode as PublicModelPrice["cache_mode"];
-    const items = PRICE_ITEMS.filter((item) => item === "input" || item === "output" ||
-      (item === "cache_read" ? cacheMode !== "none" : cacheMode === "read_write"));
+    const items = billedItems(cacheMode, model.kind);
+    // An item Hive started pricing after this page was built, or one this page
+    // does not expect this model to bill. Listing the model without that price
+    // would understate what it costs, so it is left out and the rest are shown.
+    if (pricesAnotherItem(model.official_prices, items) || pricesAnotherItem(model.minimum_prices, items)) return [];
     const official = parsePriceTable(model.official_prices, items);
     const minimum = model.minimum_prices === null ? null : parsePriceTable(model.minimum_prices, items);
     if (official.input !== model.official_input_price || (minimum?.input ?? null) !== model.minimum_input_price) {
@@ -82,7 +111,7 @@ export function parseModelPrices(data: unknown): PublicModelPrices {
       id: model.id, name: model.name, platform: model.platform,
       official_input_price: model.official_input_price,
       minimum_input_price: model.minimum_input_price,
-      protocol: model.protocol as Protocol, cache_mode: cacheMode, context_window: model.context_window,
+      protocol: model.protocol as Protocol, kind: model.kind, cache_mode: cacheMode, context_window: model.context_window,
       capabilities: model.capabilities, official_prices: official, minimum_prices: minimum,
     }];
   });
@@ -179,6 +208,15 @@ function weightedCost(prices: ModelPrices | null, input: number, output: number)
   if (!scale) return String(total);
   const value = String(total).padStart(scale + 1, "0");
   return `${value.slice(0, -scale)}.${value.slice(-scale)}`;
+}
+
+/**
+ * Whether input and output tokens alone say what a model costs. An image
+ * model bills the images it outputs at a price of their own, so an estimate
+ * from those two would leave out most of the bill.
+ */
+export function estimatesFromTokens(model: Pick<PublicModelPrice, "kind">): boolean {
+  return model.kind !== "image";
 }
 
 export function estimateModelCost(model: PublicModelPrice, input: number, output: number) {
