@@ -33,6 +33,7 @@ TokHive works with tools and SDKs that speak the OpenAI Responses or Chat Comple
 ## Providers
 
 - [Earn from idle subscriptions](https://tokhive.ai/providers/): how sharing quota works, risks and settlement
+- [Bee desktop app](https://tokhive.ai/bee/): the Mac app that shares a subscription from the menu bar, with download links
 - [Provider quickstart](https://docs.tokhive.ai/provider/quickstart/)
 - [Bee](https://github.com/tokhive/bee): the open-source client that shares a subscription
 

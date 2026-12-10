@@ -7,6 +7,7 @@ export const LINKS = {
   trustModel: "https://docs.tokhive.ai/trust/trust-model#who-can-see-what",
   providerSecurity: "https://docs.tokhive.ai/provider/security",
   beeRequirements: "https://docs.tokhive.ai/provider/overview#requirements",
+  beeInstall: "https://docs.tokhive.ai/provider/install",
   github: "https://github.com/tokhive",
   twitter: "https://x.com/tokhive",
   terms: "/terms",
@@ -41,7 +42,7 @@ export const PROMO_VIDEO = {
 export type NavLink<K extends string = string> = { label: K; href: string; external?: boolean; literal?: boolean };
 
 type FooterKey =
-  | "modelsPricing" | "network" | "live" | "providers" | "security" | "docs" | "blog" | "github" | "twitter"
+  | "modelsPricing" | "network" | "live" | "providers" | "beeApp" | "security" | "docs" | "blog" | "github" | "twitter"
   | "terms" | "privacy" | "aup" | "telegram" | "discord";
 
 export const FOOTER_COLUMNS: { heading: "product" | "resources" | "legal" | "contact"; links: NavLink<FooterKey | "hello@tokhive.ai">[] }[] = [
@@ -52,6 +53,7 @@ export const FOOTER_COLUMNS: { heading: "product" | "resources" | "legal" | "con
       { label: "network", href: "/network" },
       { label: "live", href: "/live" },
       { label: "providers", href: "/providers" },
+      { label: "beeApp", href: "/bee" },
       { label: "security", href: "/security" },
     ],
   },

@@ -20,6 +20,10 @@
       "title": "Earn from Idle ChatGPT & Claude Subscriptions",
       "description": "Share unused ChatGPT and Claude subscription quota and earn per request, settled in real time. Withdraw in Web3 stablecoins with a $10 minimum."
     },
+    "bee": {
+      "title": "Bee Desktop App for Mac",
+      "description": "Bee for Mac shares your unused ChatGPT, Claude and Google subscription quota from the menu bar. Sign in in the browser, pause anytime and see what you earn."
+    },
     "security": {
       "title": "Security & TEE Verification",
       "description": "How TokHive protects Claude and GPT API requests: an AMD SEV-SNP confidential VM, credential isolation, signed receipts and an open-source verifier."
@@ -39,6 +43,7 @@
     "models": "Models",
     "network": "Network",
     "providers": "Providers",
+    "beeApp": "Bee App",
     "security": "Security",
     "docs": "Docs ↗",
     "github": "GitHub",
@@ -58,6 +63,7 @@
     "network": "Network",
     "live": "Live hive",
     "providers": "Providers",
+    "beeApp": "Bee app",
     "security": "Security",
     "docs": "Docs",
     "blog": "Blog",
@@ -232,7 +238,7 @@
         },
         "roles": {
           "question": "What are Bee and Hive? Do I need to install Bee just to call the API?",
-          "answer": "Hive is TokHive's marketplace service. It checks your API key, routes each request to a provider, meters usage and settles payments. Bee is the provider client: people with a ChatGPT or Claude subscription run it on their own macOS or Linux machine to share their quota. You don't need Bee to call the API. Create an account and an API key in the Console, then change your tool's base URL and API key."
+          "answer": "Hive is TokHive's marketplace service. It checks your API key, routes each request to a provider, meters usage and settles payments. Bee is the provider client: people with a ChatGPT or Claude subscription run it on their own computer, as the Bee app on a Mac or from the command line on macOS or Linux, to share their quota. You don't need Bee to call the API. Create an account and an API key in the Console, then change your tool's base URL and API key."
         },
         "payment": {
           "question": "Do I need to add funds before my first API call? Which payment methods are supported?",
@@ -542,6 +548,7 @@
     "steps": {
       "title": "Three steps to your first earnings.",
       "setup": "~3 minutes to set up",
+      "app": "Get the Bee app for Mac →",
       "items": {
         "signIn": {
           "title": "Sign in locally",
@@ -550,8 +557,8 @@
         },
         "share": {
           "title": "Start sharing with Bee",
-          "description": "Run Bee on your computer and keep it connected to share your subscription quota. You can start or stop sharing at any time.",
-          "meta": "keep Bee online · stop anytime"
+          "description": "Run the Bee app on your Mac, or Bee from the command line on macOS or Linux, and keep it connected to share your subscription quota. You can start or stop sharing at any time.",
+          "meta": "Mac app or CLI · stop anytime"
         },
         "earn": {
           "title": "Earn in real time",
@@ -672,7 +679,7 @@
         },
         "stop": {
           "question": "Can I stop at any time?",
-          "answer": "Yes. Pause sharing from Bee on your computer with the bee pause command, and start again with bee resume. Stopping sharing does not affect earnings already settled."
+          "answer": "Yes. In the Bee app, pause an account with Pause sharing in the window or the menu bar. From the command line, run bee pause, and bee resume to start again. Stopping sharing does not affect earnings already settled."
         },
         "withdraw": {
           "question": "When are earnings settled, and how do I withdraw them?",
@@ -696,7 +703,7 @@
         },
         "computer": {
           "question": "Do I need to keep my computer on?",
-          "answer": "Yes. Keep your computer on, connected to the internet and running Bee while sharing. Your computer must stay awake; while it is asleep or offline, it cannot receive new requests."
+          "answer": "Yes. Keep your computer on, connected to the internet and running Bee while sharing. Your computer must stay awake; while it is asleep or offline, it cannot receive new requests. On a Mac, the Bee app can keep the computer awake while it shares."
         }
       }
     },
@@ -704,6 +711,173 @@
       "title": "Put your idle quota to work.",
       "lead": "Connect in minutes. Stop whenever you want.",
       "connect": "Connect a plan →"
+    }
+  },
+  "Bee": {
+    "hero": {
+      "eyebrow": "Bee desktop app",
+      "titleLine1": "Share your plan",
+      "titleLine2": "from the menu bar.",
+      "lead": "Bee for Mac shares the ChatGPT, Claude and Google subscription quota you don't use and shows what you earn. Add an account in your browser, then let it run in the background. No terminal needed.",
+      "shot": "The Bee app's dashboard: total earnings, an earnings trend and earnings by subscription"
+    },
+    "download": {
+      "macAppleSilicon": "Download for Mac (Apple silicon)",
+      "macIntel": "Intel Mac",
+      "windows": "Windows · coming soon",
+      "releases": "Download from GitHub",
+      "meta": "Version {version} · macOS 12 or later · notarized by Apple",
+      "metaNoVersion": "macOS 12 or later · notarized by Apple",
+      "cli": "Linux or a server? Use the command line →"
+    },
+    "features": {
+      "accounts": {
+        "eyebrow": "Shared accounts",
+        "title": "Every account at a glance.",
+        "description": "See each subscription you share: its plan, the quota window closest to running out and whether it is taking requests. Pause or resume one account without touching the others.",
+        "points": {
+          "one": "Quota used and reset time for each account",
+          "two": "Pause or resume an account in one click",
+          "three": "When an account needs you, Bee says why and what fixes it"
+        },
+        "shot": "The shared accounts page, listing an OpenAI, a Claude and a Google account with their quota and status"
+      },
+      "signIn": {
+        "eyebrow": "Adding an account",
+        "title": "Sign in in your browser.",
+        "description": "Add a ChatGPT, Claude or Google subscription by signing in in your browser, with no official client installed. If Codex or Claude Code is already signed in on this computer, Bee can share that sign-in instead.",
+        "points": {
+          "one": "ChatGPT, Claude and Google subscriptions, one account each",
+          "two": "OpenAI API keys as fallback supply, as many as you like",
+          "three": "Your sign-in is sealed to the TEE before it leaves your computer"
+        },
+        "shot": "The add account dialog: choose OpenAI, Claude or Google for a subscription, or an API key"
+      },
+      "background": {
+        "eyebrow": "Runs in the background",
+        "title": "Set it up once.",
+        "description": "Bee starts when you log in and keeps sharing from the menu bar after you close the window. You hear from it only when something needs you.",
+        "points": {
+          "one": "Starts at login and stays in the menu bar",
+          "two": "Can keep your Mac awake while it shares",
+          "three": "Works through a local HTTP proxy such as Clash or Surge"
+        },
+        "shot": "The settings page: start at login, keep the computer awake, keep in the menu bar and notifications"
+      }
+    },
+    "extras": {
+      "eyebrow": "The details",
+      "title": "Small things that keep it running.",
+      "items": {
+        "tray": {
+          "title": "Status in the menu bar",
+          "description": "A badge on the icon shows whether Bee is sharing, paused or needs you. Pause or resume an account right from the menu."
+        },
+        "notify": {
+          "title": "Notifies you only when needed",
+          "description": "A sign-in to renew or an account switch to confirm. Never for what clears up by itself, and the same problem at most once a day."
+        },
+        "updates": {
+          "title": "Keeps itself up to date",
+          "description": "Bee checks for a new version every day, and you install it in one click from Settings. An update installs only with a valid signature."
+        },
+        "review": {
+          "title": "PR review, if you want it",
+          "description": "Off unless you turn it on: earn by reviewing buyers' pull requests with Claude Code or the Antigravity CLI on your computer."
+        }
+      }
+    },
+    "trust": {
+      "eyebrow": "Safety",
+      "title": "Same Bee, same protections.",
+      "details": "How TokHive keeps credentials safe →",
+      "items": {
+        "same": {
+          "label": "OPEN SOURCE",
+          "title": "The same Bee inside",
+          "description": "The app runs the open-source Bee from the same release as the command line. Bee connects only to TokHive and to the vendor endpoints on its allowlist."
+        },
+        "sealed": {
+          "label": "TEE",
+          "title": "Credentials sealed to the TEE",
+          "description": "Your sign-in is encrypted with the TEE public key before it leaves your computer. Only the TEE can decrypt it; nobody at TokHive can see it."
+        },
+        "signed": {
+          "label": "SIGNED",
+          "title": "Signed builds and updates",
+          "description": "The Mac app is signed and notarized by Apple. An update installs only if it carries a valid signature for the exact version announced."
+        }
+      }
+    },
+    "choice": {
+      "eyebrow": "App or command line",
+      "title": "Pick what fits the machine.",
+      "lead": "Both are the same Bee and earn the same. Choose by where it runs.",
+      "items": {
+        "app": {
+          "label": "DESKTOP",
+          "title": "Bee app",
+          "description": "For a Mac you use every day. Add accounts, pause sharing and see your earnings in a window and the menu bar. A Windows version is on the way.",
+          "meta": "macOS 12+ · Windows soon"
+        },
+        "cli": {
+          "label": "COMMAND LINE",
+          "title": "Bee CLI",
+          "description": "For Linux, servers and machines you reach over SSH. Run it as a service and control it with bee commands.",
+          "meta": "macOS · Linux · amd64 / arm64"
+        }
+      }
+    },
+    "steps": {
+      "title": "Sharing in three steps.",
+      "time": "~2 minutes to set up",
+      "items": {
+        "download": {
+          "title": "Download and open",
+          "description": "Open the dmg, drag Bee to Applications and start it. From then on it starts when you log in.",
+          "meta": "macOS 12 or later"
+        },
+        "link": {
+          "title": "Link your TokHive account",
+          "description": "Bee opens your browser to sign in to TokHive. Check that the page shows the same code as the app, and this computer is linked. No account yet? Sign up on the same page.",
+          "meta": "one computer per account"
+        },
+        "share": {
+          "title": "Add an account and earn",
+          "description": "Sign in to ChatGPT, Claude or Google in your browser. Bee starts sharing, and each request's earnings settle in real time.",
+          "meta": "pause anytime"
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Questions about the app.",
+      "items": {
+        "close": {
+          "question": "Does closing the window stop sharing?",
+          "answer": "No. Bee keeps sharing from the menu bar after you close the window. To stop, pause an account, or quit Bee from the menu bar, which stops sharing on every account."
+        },
+        "windows": {
+          "question": "Is there a Windows version?",
+          "answer": "It is on the way. Until it is released, Bee runs on macOS, as this app or from the command line, and on Linux from the command line."
+        },
+        "cli": {
+          "question": "I already run Bee from the command line. Can I use the app?",
+          "answer": "Yes. When a Bee is already running on the computer, from the command line or as a service, the app shows and controls that one instead of starting its own, and leaves it running when you quit the app."
+        },
+        "updates": {
+          "question": "How do I update?",
+          "answer": "Bee checks for a new version when it starts and once a day. When there is one, install it from Settings → About, and Bee restarts with the new version."
+        },
+        "free": {
+          "question": "Does the app cost anything?",
+          "answer": "No. The app is free and open source. You earn the same as with the command line; the Providers page explains how earnings and settlement work."
+        }
+      }
+    },
+    "cta": {
+      "title": "Put idle quota to work.",
+      "lead": "Download Bee for Mac and start sharing in minutes."
     }
   },
   "Security": {

@@ -77,7 +77,12 @@ export function ProvidersPage() {
           <section id="how" className="content-section scroll-mt-8 border-t border-line pt-24">
             <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
               <h2 className="h2">{t("steps.title")}</h2>
-              <span className="font-mono text-[13px] text-muted">{t("steps.setup")}</span>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <span className="font-mono text-[13px] text-muted">{t("steps.setup")}</span>
+                <Link href="/bee" className="border-b border-volt pb-0.5 text-sm font-semibold">
+                  {t("steps.app")}
+                </Link>
+              </div>
             </div>
             <ol className="provider-steps grid grid-cols-3 gap-2.5">
               {PROVIDER_STEPS.map((key, i) => (

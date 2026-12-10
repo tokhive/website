@@ -20,6 +20,10 @@
       "title": "闲置 ChatGPT 与 Claude 订阅变现",
       "description": "分享 ChatGPT、Claude 订阅中用不完的额度，按请求赚取收益并实时结算。可从钱包以 Web3 稳定币提现，最低 $10。"
     },
+    "bee": {
+      "title": "Bee 桌面 App（Mac 版）",
+      "description": "Bee Mac 版在菜单栏里共享你用不完的 ChatGPT、Claude 和 Google 订阅额度。浏览器登录，随时暂停，收益一目了然。"
+    },
     "security": {
       "title": "安全与 TEE 验证",
       "description": "TokHive 如何保护 Claude 与 GPT API 请求：AMD SEV-SNP 机密虚拟机、凭证隔离、签名回执和开源验证工具。"
@@ -39,6 +43,7 @@
     "models": "模型",
     "network": "网络",
     "providers": "贡献者",
+    "beeApp": "Bee App",
     "security": "安全",
     "docs": "文档 ↗",
     "github": "GitHub",
@@ -58,6 +63,7 @@
     "network": "网络",
     "live": "实时蜂巢",
     "providers": "贡献者",
+    "beeApp": "Bee App",
     "security": "安全",
     "docs": "文档",
     "blog": "博客",
@@ -232,7 +238,7 @@
         },
         "roles": {
           "question": "Bee 和 Hive 分别是什么？如果我只想调用 API，也需要安装 Bee 吗？",
-          "answer": "Hive 是 TokHive 的中心服务，负责验证 API Key、把请求分配给贡献者、计量用量并结算费用。Bee 是贡献者客户端，有 ChatGPT 或 Claude 订阅的人在自己的 macOS 或 Linux 电脑上运行它，共享订阅额度。只调用 API 不需要安装 Bee：在控制台注册账号并创建 API Key，然后在你的工具里更换 Base URL 和 API Key 即可。"
+          "answer": "Hive 是 TokHive 的中心服务，负责验证 API Key、把请求分配给贡献者、计量用量并结算费用。Bee 是贡献者客户端，有 ChatGPT 或 Claude 订阅的人在自己的电脑上运行它（Mac 上可用 Bee App，macOS 和 Linux 上可用命令行版），共享订阅额度。只调用 API 不需要安装 Bee：在控制台注册账号并创建 API Key，然后在你的工具里更换 Base URL 和 API Key 即可。"
         },
         "payment": {
           "question": "第一次调用 API 需要先充值吗？支持哪些付款方式？",
@@ -542,6 +548,7 @@
     "steps": {
       "title": "三步拿到第一笔收益。",
       "setup": "约 3 分钟完成设置",
+      "app": "下载 Bee Mac 版 →",
       "items": {
         "signIn": {
           "title": "在本地登录",
@@ -550,8 +557,8 @@
         },
         "share": {
           "title": "用 Bee 开始共享",
-          "description": "在电脑上运行 Bee 并保持联网，即可共享你的订阅额度。随时可以开始或停止共享。",
-          "meta": "保持 Bee 在线 · 随时可停"
+          "description": "在 Mac 上运行 Bee App，或在 macOS、Linux 上用命令行运行 Bee，保持联网即可共享你的订阅额度。随时可以开始或停止共享。",
+          "meta": "Mac App 或命令行 · 随时可停"
         },
         "earn": {
           "title": "实时赚取收益",
@@ -672,7 +679,7 @@
         },
         "stop": {
           "question": "可以随时停止吗？",
-          "answer": "可以。在电脑上用 bee pause 命令暂停 Bee 的共享，用 bee resume 恢复。停止共享不影响已经结算的收益。"
+          "answer": "可以。在 Bee App 的窗口或菜单栏里点「暂停共享」即可暂停某个账号；用命令行的话，运行 bee pause 暂停，bee resume 恢复。停止共享不影响已经结算的收益。"
         },
         "withdraw": {
           "question": "收益什么时候结算？怎么提现？",
@@ -696,7 +703,7 @@
         },
         "computer": {
           "question": "电脑需要一直开着吗？",
-          "answer": "需要。共享期间请保持电脑开机、联网并运行 Bee。电脑必须保持唤醒；休眠或离线时无法接收新请求。"
+          "answer": "需要。共享期间请保持电脑开机、联网并运行 Bee。电脑必须保持唤醒；休眠或离线时无法接收新请求。在 Mac 上，Bee App 可以在共享期间让电脑保持唤醒。"
         }
       }
     },
@@ -704,6 +711,173 @@
       "title": "让闲置额度为你工作。",
       "lead": "几分钟即可接入，想停就停。",
       "connect": "接入订阅 →"
+    }
+  },
+  "Bee": {
+    "hero": {
+      "eyebrow": "Bee 桌面 App",
+      "titleLine1": "在菜单栏里",
+      "titleLine2": "共享你的订阅。",
+      "lead": "Bee Mac 版帮你共享 ChatGPT、Claude 和 Google 订阅中用不完的额度，收益一目了然。在浏览器里登录账号，之后它就在后台运行，不用打开终端。",
+      "shot": "Bee App 的仪表盘：累计收益、收益趋势和按订阅类型的收益来源"
+    },
+    "download": {
+      "macAppleSilicon": "下载 Mac 版（Apple 芯片）",
+      "macIntel": "Intel 芯片 Mac",
+      "windows": "Windows 版 · 即将推出",
+      "releases": "从 GitHub 下载",
+      "meta": "版本 {version} · macOS 12 及以上 · 已通过 Apple 公证",
+      "metaNoVersion": "macOS 12 及以上 · 已通过 Apple 公证",
+      "cli": "Linux 或服务器？用命令行版 →"
+    },
+    "features": {
+      "accounts": {
+        "eyebrow": "共享账号",
+        "title": "每个账号，一眼看清。",
+        "description": "你共享的每个订阅都列在这里：订阅类型、最快用完的额度窗口，以及是否正在接收请求。可以单独暂停或恢复某个账号，不影响其他账号。",
+        "points": {
+          "one": "每个账号的额度用量和重置时间",
+          "two": "一键暂停或恢复某个账号",
+          "three": "账号需要处理时，Bee 会说明原因和解决办法"
+        },
+        "shot": "共享账号页面：列出 OpenAI、Claude、Google 三个账号及其额度和状态"
+      },
+      "signIn": {
+        "eyebrow": "添加账号",
+        "title": "在浏览器里登录即可。",
+        "description": "在浏览器里登录，就能添加 ChatGPT、Claude 或 Google 订阅，不需要安装官方客户端。如果这台电脑上的 Codex 或 Claude Code 已经登录，Bee 也可以直接共享那个登录。",
+        "points": {
+          "one": "支持 ChatGPT、Claude、Google 订阅，每家一个账号",
+          "two": "OpenAI API Key 可作为兜底供给，数量不限",
+          "three": "登录凭证离开电脑前就已为 TEE 加密"
+        },
+        "shot": "添加账号对话框：订阅可选 OpenAI、Claude 或 Google，也可以添加 API Key"
+      },
+      "background": {
+        "eyebrow": "后台运行",
+        "title": "设置一次就好。",
+        "description": "Bee 开机自动启动，关掉窗口后继续在菜单栏里共享。只有需要你处理的事，它才会提醒你。",
+        "points": {
+          "one": "开机自启，常驻菜单栏",
+          "two": "共享期间可让 Mac 保持唤醒",
+          "three": "支持本机 HTTP 代理，例如 Clash 或 Surge"
+        },
+        "shot": "设置页面：开机启动、保持电脑唤醒、关闭窗口后留在菜单栏和通知"
+      }
+    },
+    "extras": {
+      "eyebrow": "细节",
+      "title": "让它稳稳运行的小功能。",
+      "items": {
+        "tray": {
+          "title": "菜单栏显示状态",
+          "description": "图标上的角标告诉你 Bee 是在共享、已暂停还是需要处理。在菜单里就能暂停或恢复某个账号。"
+        },
+        "notify": {
+          "title": "只在需要时通知",
+          "description": "比如登录需要续期，或需要确认账号切换。会自己恢复的情况不打扰你，同一个问题一天最多提醒一次。"
+        },
+        "updates": {
+          "title": "自动检查更新",
+          "description": "Bee 每天检查一次新版本，在设置里一键安装。更新包必须带有效签名才会安装。"
+        },
+        "review": {
+          "title": "可选的 PR 审查",
+          "description": "默认关闭。开启后，用这台电脑上的 Claude Code 或 Antigravity CLI 审查买家的 Pull Request，按用量赚取收益。"
+        }
+      }
+    },
+    "trust": {
+      "eyebrow": "安全",
+      "title": "同一个 Bee，同样的保护。",
+      "details": "TokHive 如何保护凭证 →",
+      "items": {
+        "same": {
+          "label": "开源",
+          "title": "里面就是开源的 Bee",
+          "description": "App 运行的是与命令行版同一次发布的开源 Bee。Bee 只连接 TokHive 和白名单内的厂商端点。"
+        },
+        "sealed": {
+          "label": "TEE",
+          "title": "凭证只有 TEE 能解密",
+          "description": "登录凭证离开电脑前，先用 TEE 公钥加密。只有 TEE 能解密，TokHive 的任何人都看不到。"
+        },
+        "signed": {
+          "label": "签名",
+          "title": "安装包和更新都有签名",
+          "description": "Mac App 经过签名并通过 Apple 公证。更新包必须带有对应版本的有效签名才会安装。"
+        }
+      }
+    },
+    "choice": {
+      "eyebrow": "App 还是命令行",
+      "title": "按你的电脑来选。",
+      "lead": "两者都是同一个 Bee，收益也一样，只看它运行在哪里。",
+      "items": {
+        "app": {
+          "label": "桌面",
+          "title": "Bee App",
+          "description": "适合日常使用的 Mac。在窗口和菜单栏里添加账号、暂停共享、查看收益。Windows 版即将推出。",
+          "meta": "macOS 12+ · Windows 即将推出"
+        },
+        "cli": {
+          "label": "命令行",
+          "title": "Bee CLI",
+          "description": "适合 Linux、服务器和通过 SSH 登录的机器。作为服务运行，用 bee 命令控制。",
+          "meta": "macOS · Linux · amd64 / arm64"
+        }
+      }
+    },
+    "steps": {
+      "title": "三步开始共享。",
+      "time": "约 2 分钟完成设置",
+      "items": {
+        "download": {
+          "title": "下载并打开",
+          "description": "打开 dmg，把 Bee 拖进「应用程序」后启动。之后它会随开机自动启动。",
+          "meta": "macOS 12 及以上"
+        },
+        "link": {
+          "title": "绑定 TokHive 账号",
+          "description": "Bee 会打开浏览器让你登录 TokHive。确认网页上的代码和 App 里的一致，这台电脑就绑定好了。还没有账号？在同一个页面注册即可。",
+          "meta": "每个账号绑定一台电脑"
+        },
+        "share": {
+          "title": "添加账号，开始赚取",
+          "description": "在浏览器里登录 ChatGPT、Claude 或 Google。Bee 开始共享，每个请求的收益实时结算。",
+          "meta": "随时可暂停"
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "常见问题",
+      "title": "关于 App 的问题。",
+      "items": {
+        "close": {
+          "question": "关掉窗口会停止共享吗？",
+          "answer": "不会。关掉窗口后，Bee 会继续在菜单栏里共享。想停止，可以暂停某个账号，或从菜单栏退出 Bee，退出后所有账号都会停止共享。"
+        },
+        "windows": {
+          "question": "有 Windows 版吗？",
+          "answer": "即将推出。在那之前，macOS 上可以用这个 App 或命令行版，Linux 上可以用命令行版。"
+        },
+        "cli": {
+          "question": "我已经在用命令行版 Bee，还能用 App 吗？",
+          "answer": "可以。如果电脑上已经有一个通过命令行或系统服务运行的 Bee，App 会直接显示并控制它，不会再启动一个；退出 App 时也不会停止它。"
+        },
+        "updates": {
+          "question": "怎么更新？",
+          "answer": "Bee 每次启动时和每天会检查一次新版本。有新版本时，在「设置 → 关于」里安装，Bee 会自动以新版本重启。"
+        },
+        "free": {
+          "question": "App 收费吗？",
+          "answer": "不收费，App 免费且开源。收益和使用命令行版完全一样，收益和结算方式见贡献者页面。"
+        }
+      }
+    },
+    "cta": {
+      "title": "让闲置额度动起来。",
+      "lead": "下载 Bee Mac 版，几分钟就能开始共享。"
     }
   },
   "Security": {
