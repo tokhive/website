@@ -352,6 +352,8 @@
         "quotes": "Quotes may change before a request is dispatched."
       },
       "official": "Official: {input} / {output}",
+      "imageOutput": "Image out: {price}",
+      "officialImageOutput": "Official image out: {price}",
       "details": {
         "perMillion": "PER 1M TOKENS",
         "official": "OFFICIAL",
@@ -362,6 +364,7 @@
       "items": {
         "input": "Input",
         "output": "Output",
+        "output_image": "Image output",
         "cache_read": "Cache read",
         "cache_write_5m": "Cache write · 5m",
         "cache_write_1h": "Cache write · 1h"

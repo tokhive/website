@@ -352,6 +352,8 @@
         "quotes": "请求派发前，报价可能发生变化。"
       },
       "official": "官方：{input} / {output}",
+      "imageOutput": "图像输出：{price}",
+      "officialImageOutput": "官方图像输出：{price}",
       "details": {
         "perMillion": "每 1M TOKEN",
         "official": "官方",
@@ -362,6 +364,7 @@
       "items": {
         "input": "输入",
         "output": "输出",
+        "output_image": "图像输出",
         "cache_read": "缓存读取",
         "cache_write_5m": "缓存写入 · 5 分钟",
         "cache_write_1h": "缓存写入 · 1 小时"
