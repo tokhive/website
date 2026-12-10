@@ -52,6 +52,9 @@ test("invalid API data cannot silently display incorrect prices", () => {
     (body) => { body.models[0].protocol = ""; },
     (body) => { delete body.models[0].kind; },
     (body) => { body.models[0].kind = ""; },
+    (body) => { delete body.models[0].cache_mode; },
+    (body) => { body.models[0].cache_mode = ""; },
+    (body) => { body.models[0].cache_mode = 1; },
     (body) => { delete imageModel(body).official_prices.output_image; },
     (body) => { delete imageModel(body).minimum_prices.output_image; },
     (body) => { imageModel(body).minimum_prices.output_image = 51; },
@@ -181,6 +184,23 @@ test("a price item this page does not expect leaves only its model out", () => {
   ]) {
     const body = structuredClone(fixture);
     const model = pick(body);
+    change(model);
+    assert.deepEqual(
+      parseModelPrices(body).models.map((parsed) => parsed.id),
+      fixture.models.map((listed) => listed.id).filter((id) => id !== model.id),
+    );
+  }
+});
+
+test("a cache mode added after the page was built leaves only its model out", () => {
+  for (const change of [
+    // Whichever cache items it bills, known ones or new ones.
+    (model) => { model.cache_mode = "read_write_24h"; },
+    (model) => { model.cache_mode = "read_write_24h"; model.official_prices.cache_write_24h = "6"; model.minimum_prices.cache_write_24h = "5.4"; },
+    (model) => { model.cache_mode = "implicit"; delete model.official_prices.cache_read; delete model.minimum_prices.cache_read; },
+  ]) {
+    const body = structuredClone(fixture);
+    const model = body.models.find((listed) => listed.cache_mode !== "none" && listed.minimum_prices !== null);
     change(model);
     assert.deepEqual(
       parseModelPrices(body).models.map((parsed) => parsed.id),

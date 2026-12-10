@@ -7,7 +7,7 @@ export type PublicModelPrice = {
   protocol: Protocol;
   /** What the model produces, as Hive names it: "text", or "image" for one that also bills the images it outputs. */
   kind: string;
-  cache_mode: "none" | "read" | "read_write";
+  cache_mode: CacheMode;
   context_window: number | null;
   capabilities: string[];
   official_prices: ModelPrices;
@@ -17,6 +17,10 @@ export type PublicModelPrice = {
 /** The APIs Hive serves a model through; a model on any other is left out of the list. */
 export const PROTOCOLS = ["responses", "messages", "gemini"] as const;
 export type Protocol = typeof PROTOCOLS[number];
+
+/** How a model bills its prompt cache; a model with any other mode is left out of the list. */
+export const CACHE_MODES = ["none", "read", "read_write"] as const;
+export type CacheMode = typeof CACHE_MODES[number];
 
 /** Every item this page can price, in the order a model's prices are listed. */
 export const PRICE_ITEMS = ["input", "output", "output_image", "cache_read", "cache_write_5m", "cache_write_1h"] as const;
@@ -28,7 +32,7 @@ export type ModelPrices = Partial<Record<PriceItem, string | null>>;
  * cache mode adds, and for an image model the image tokens it outputs, which
  * its vendor charges apart from text.
  */
-function billedItems(cacheMode: PublicModelPrice["cache_mode"], kind: string): PriceItem[] {
+function billedItems(cacheMode: CacheMode, kind: string): PriceItem[] {
   return PRICE_ITEMS.filter((item) => {
     switch (item) {
       case "input": case "output": return true;
@@ -86,7 +90,7 @@ export function parseModelPrices(data: unknown): PublicModelPrices {
       !("minimum_input_price" in model) || !isPrice(model.minimum_input_price)) {
       throw new Error("Invalid model prices response");
     }
-    if (!("cache_mode" in model) || !["none", "read", "read_write"].includes(String(model.cache_mode)) ||
+    if (!("cache_mode" in model) || typeof model.cache_mode !== "string" || !model.cache_mode ||
       !("context_window" in model) || (model.context_window !== null &&
         (typeof model.context_window !== "number" || !Number.isSafeInteger(model.context_window) || model.context_window <= 0)) ||
       !("capabilities" in model) || !Array.isArray(model.capabilities) ||
@@ -95,7 +99,10 @@ export function parseModelPrices(data: unknown): PublicModelPrices {
       !("official_prices" in model) || !("minimum_prices" in model)) {
       throw new Error("Invalid model prices response");
     }
-    const cacheMode = model.cache_mode as PublicModelPrice["cache_mode"];
+    // A cache mode Hive added after this page was built: which cache items the
+    // model bills is not known, so its price tables cannot be checked.
+    if (!(CACHE_MODES as readonly string[]).includes(model.cache_mode)) return [];
+    const cacheMode = model.cache_mode as CacheMode;
     const items = billedItems(cacheMode, model.kind);
     // An item Hive started pricing after this page was built, or one this page
     // does not expect this model to bill. Listing the model without that price
