@@ -824,7 +824,7 @@
       "badge": "Experimental · limited rollout",
       "titleLine1": "A real home IP,",
       "titleLine2": "on demand.",
-      "lead": "Send individual TCP sessions out through home connections shared by TokHive hosts. Choose an exit by country, network type and measured quality, prepay for a session, and connect with any standard HTTPS proxy. There is no client to install.",
+      "lead": "Send individual TCP sessions out through home connections shared by TokHive hosts. Pick an exit that is online now, prepay for a session, and connect with any standard HTTPS proxy. There is no client to install.",
       "cta": "Open the console",
       "how": "How it works",
       "cardNote": "One block is 5 minutes plus 16 MiB of traffic for $0.006. Buy 1 to 24 at a time. Unused time is not refunded.",
@@ -856,7 +856,7 @@
       "items": {
         "catalog": {
           "title": "Pick an exit",
-          "description": "Browse available exits by country, network type and minimum quality score. Each one lists its price per session. The exact IP is shown only after you have bought the lease."
+          "description": "Browse the exits that are online now. Every exit costs the same per session. The exact IP is shown only after you have bought the lease."
         },
         "prepay": {
           "title": "Prepay a session",
@@ -876,7 +876,7 @@
       "eyebrow": "Protocol",
       "title": "A standard HTTPS proxy, with no proprietary protocol.",
       "lead": "You send an HTTP/1.1 CONNECT request to the gateway over TLS, authenticated with your egress key as a bearer token. Once it succeeds, you have a raw tunnel to the target.",
-      "note": "Port 443 is allowed by default. Port 80 is opt-in and comes with a warning that it is plaintext. Ports such as 22, 25, 445 and 3389 are refused. IP literals and private ranges are rejected after DNS resolution.",
+      "note": "Ports 443 and 80 are the only ones allowed. A TLS session on port 443 stays encrypted end to end; traffic on port 80 is plaintext. Ports such as 22, 25, 445 and 3389 are refused. IP literals and private ranges are rejected after DNS resolution.",
       "docs": "Read the API reference →",
       "aup": "Acceptable use →",
       "terminal": "egress session",
@@ -1042,7 +1042,7 @@
     "tape": {
       "tcp": "TCP CONNECT only",
       "tls": "TLS end-to-end",
-      "ports": "443 by default",
+      "ports": "80 or 443 only",
       "blocks": "5-min session blocks",
       "concurrency": "32 leases per buyer",
       "identity": "Hosts don't see who you are",
