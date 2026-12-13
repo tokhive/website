@@ -9,6 +9,8 @@ export type PublicModelPrice = {
   kind: string;
   cache_mode: CacheMode;
   context_window: number | null;
+  /** The vendor's knowledge cutoff, as precise as the vendor gives it: "YYYY-MM-DD" or "YYYY-MM"; null when not known. */
+  knowledge_cutoff: string | null;
   capabilities: string[];
   official_prices: ModelPrices;
   minimum_prices: ModelPrices | null;
@@ -99,6 +101,11 @@ export function parseModelPrices(data: unknown): PublicModelPrices {
       !("official_prices" in model) || !("minimum_prices" in model)) {
       throw new Error("Invalid model prices response");
     }
+    // A Hive from before the field existed leaves it out: not known.
+    const knowledgeCutoff = "knowledge_cutoff" in model ? model.knowledge_cutoff : null;
+    if (knowledgeCutoff !== null && (typeof knowledgeCutoff !== "string" || !isKnowledgeCutoff(knowledgeCutoff))) {
+      throw new Error("Invalid model prices response");
+    }
     // A cache mode Hive added after this page was built: which cache items the
     // model bills is not known, so its price tables cannot be checked.
     if (!(CACHE_MODES as readonly string[]).includes(model.cache_mode)) return [];
@@ -119,6 +126,7 @@ export function parseModelPrices(data: unknown): PublicModelPrices {
       official_input_price: model.official_input_price,
       minimum_input_price: model.minimum_input_price,
       protocol: model.protocol as Protocol, kind: model.kind, cache_mode: cacheMode, context_window: model.context_window,
+      knowledge_cutoff: knowledgeCutoff,
       capabilities: model.capabilities, official_prices: official, minimum_prices: minimum,
     }];
   });
@@ -245,8 +253,28 @@ export function priceDifference(a: string, b: string): string {
 export function formatContextWindow(tokens: number | null): string {
   if (tokens === null) return "—";
   if (tokens >= 1_000_000 && tokens % 1_000_000 === 0) return `${tokens / 1_000_000}M`;
+  // 1,050,000 reads as 1.05M, not 1050K.
+  if (tokens >= 1_000_000 && tokens % 10_000 === 0) return `${tokens / 1_000_000}M`;
   if (tokens >= 1_000 && tokens % 1_000 === 0) return `${tokens / 1_000}K`;
   return tokens.toLocaleString("en-US");
+}
+
+const KNOWLEDGE_CUTOFF = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/;
+
+/** A real calendar day "YYYY-MM-DD", or a month "YYYY-MM". */
+function isKnowledgeCutoff(value: string): boolean {
+  const match = KNOWLEDGE_CUTOFF.exec(value);
+  if (!match) return false;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), match[3] === undefined ? 1 : Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+/** The cutoff in the reader's language, no more precise than the vendor gave it: "May 18, 2026" or "Jun 2026". */
+export function formatKnowledgeCutoff(value: string, locale: string): string {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day ?? 1));
+  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", year: "numeric", month: "short", ...(day === undefined ? {} : { day: "numeric" }) }).format(date);
 }
 
 export function platformColor(platform: string): string {

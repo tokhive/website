@@ -12,6 +12,7 @@
       "kind": "text",
       "cache_mode": "read_write",
       "context_window": 200000,
+      "knowledge_cutoff": "2025-02",
       "capabilities": [
         "coding",
         "vision"
@@ -41,6 +42,7 @@
       "kind": "text",
       "cache_mode": "read_write",
       "context_window": 200000,
+      "knowledge_cutoff": null,
       "capabilities": [
         "reasoning",
         "coding",
@@ -71,6 +73,7 @@
       "kind": "text",
       "cache_mode": "read_write",
       "context_window": 1000000,
+      "knowledge_cutoff": null,
       "capabilities": [
         "coding",
         "long_context"
@@ -100,6 +103,7 @@
       "kind": "text",
       "cache_mode": "read_write",
       "context_window": 1000000,
+      "knowledge_cutoff": null,
       "capabilities": [
         "coding",
         "reasoning",
@@ -131,6 +135,7 @@
       "kind": "image",
       "cache_mode": "none",
       "context_window": 65536,
+      "knowledge_cutoff": null,
       "capabilities": [
         "vision"
       ],
@@ -155,6 +160,7 @@
       "kind": "text",
       "cache_mode": "read",
       "context_window": 1048576,
+      "knowledge_cutoff": null,
       "capabilities": [
         "vision",
         "long_context"
@@ -180,6 +186,7 @@
       "kind": "image",
       "cache_mode": "none",
       "context_window": 131072,
+      "knowledge_cutoff": null,
       "capabilities": [
         "vision"
       ],
@@ -204,6 +211,7 @@
       "kind": "text",
       "cache_mode": "read",
       "context_window": 400000,
+      "knowledge_cutoff": null,
       "capabilities": [
         "reasoning",
         "coding",
@@ -230,6 +238,7 @@
       "kind": "text",
       "cache_mode": "read",
       "context_window": 400000,
+      "knowledge_cutoff": null,
       "capabilities": [
         "coding"
       ],
@@ -254,6 +263,7 @@
       "kind": "text",
       "cache_mode": "read",
       "context_window": 400000,
+      "knowledge_cutoff": null,
       "capabilities": [
         "coding",
         "vision"
@@ -279,6 +289,7 @@
       "kind": "text",
       "cache_mode": "read",
       "context_window": 400000,
+      "knowledge_cutoff": null,
       "capabilities": [],
       "official_prices": {
         "input": "0.050000000",
@@ -297,6 +308,7 @@
       "kind": "text",
       "cache_mode": "read",
       "context_window": 200000,
+      "knowledge_cutoff": null,
       "capabilities": [
         "reasoning",
         "vision"
