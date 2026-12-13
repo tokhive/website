@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Chip, Segmented } from "@/components/Chip";
@@ -10,7 +10,7 @@ import { VendorSelect } from "@/components/models/VendorSelect";
 import { ModelsStatus, useModels } from "@/components/ModelsProvider";
 import { useNetworkSnapshot } from "@/components/network/useNetworkSnapshot";
 import {
-  comparePrices, formatContextWindow, formatInputPrice,
+  comparePrices, formatContextWindow, formatInputPrice, formatKnowledgeCutoff,
   modelPlatformLabel, modelSavings, offeredFirst, platformColor, platformOrder, PRICE_ITEMS, quickStartCurl, showsNoSupply,
   type PublicModelPrice as Model,
 } from "@/lib/public-models";
@@ -345,6 +345,7 @@ function PriceSummary({ model }: { model: Model }) {
 
 function ModelDetails({ model, mobile = false }: { model: Model; mobile?: boolean }) {
   const t = useTranslations("Models.explorer");
+  const locale = useLocale();
   const capabilityLabel = useCapabilityLabel();
   const items = PRICE_ITEMS.filter((item) => Object.hasOwn(model.official_prices, item));
   return (
@@ -363,6 +364,9 @@ function ModelDetails({ model, mobile = false }: { model: Model; mobile?: boolea
       </div>
       <div className="flex min-w-0 flex-col gap-3">
         {!!model.capabilities.length && <p className="text-muted">{model.capabilities.map(capabilityLabel).join(" · ")}</p>}
+        {model.knowledge_cutoff !== null && (
+          <p className="text-muted"><span className="text-muted-2">{t("details.knowledgeCutoff")}</span> {formatKnowledgeCutoff(model.knowledge_cutoff, locale)}</p>
+        )}
         <div className="flex min-w-0 items-center gap-2">
           <span className="min-w-0 flex-1 break-all text-volt">{model.id}</span>
           <CopyButton text={model.id} label={t("details.copyId")} className="shrink-0 rounded-input border border-paper/20 px-3 py-2" />

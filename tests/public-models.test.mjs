@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { test } from "node:test";
 import { createMockServer } from "../mock/server.mjs";
 import fixture from "../mock/models.json" with { type: "json" };
-import { comparePrices, estimateModelCost, estimatesFromTokens, fetchModelPrices, formatContextWindow, formatInputPrice, modelPlatformLabel, modelSavings, offeredFirst, parseModelPrices, platformOrder, priceDifference, quickStartCurl, showsNoSupply } from "../lib/public-models.ts";
+import { comparePrices, estimateModelCost, estimatesFromTokens, fetchModelPrices, formatContextWindow, formatInputPrice, formatKnowledgeCutoff, modelPlatformLabel, modelSavings, offeredFirst, parseModelPrices, platformOrder, priceDifference, quickStartCurl, showsNoSupply } from "../lib/public-models.ts";
 
 async function start(t, scenario) {
   const server = createMockServer({ scenario });
@@ -75,6 +75,8 @@ test("model metadata can be unknown and monthly estimates use both token prices 
   assert.equal(formatContextWindow(null), "—");
   assert.equal(formatContextWindow(200000), "200K");
   assert.equal(formatContextWindow(1000000), "1M");
+  assert.equal(formatContextWindow(1050000), "1.05M");
+  assert.equal(formatContextWindow(1048576), "1,048,576");
   const model = structuredClone(fixture.models[0]);
   model.official_prices = { input: "3.000000001", output: "15" };
   model.minimum_prices = { input: "0.33000000011", output: "1.65" };
@@ -87,6 +89,27 @@ test("model metadata can be unknown and monthly estimates use both token prices 
   assert.equal(formatInputPrice(priceDifference("1", "2")), "−$1");
   assert.equal(comparePrices("0", "0.00000000001"), -1);
   assert.equal(comparePrices(null, "0"), 1);
+});
+
+test("a knowledge cutoff keeps the vendor's precision and a Hive without the field reads as unknown", () => {
+  const body = structuredClone(fixture);
+  assert.equal(parseModelPrices(body).models[0].knowledge_cutoff, "2025-02");
+  body.models[0].knowledge_cutoff = "2026-05-18";
+  body.models[1].knowledge_cutoff = null;
+  delete body.models[2].knowledge_cutoff;
+  const [day, unknown, older] = parseModelPrices(body).models;
+  assert.equal(day.knowledge_cutoff, "2026-05-18");
+  assert.equal(unknown.knowledge_cutoff, null);
+  assert.equal(older.knowledge_cutoff, null);
+  for (const value of ["2026", "2026-13", "2026-02-30", "May 2026", "2026-05-18T00:00:00Z", 202605, ""]) {
+    const invalid = structuredClone(fixture);
+    invalid.models[0].knowledge_cutoff = value;
+    assert.throws(() => parseModelPrices(invalid), /Invalid model prices response/, String(value));
+  }
+  assert.equal(formatKnowledgeCutoff("2026-05-18", "en"), "May 18, 2026");
+  assert.equal(formatKnowledgeCutoff("2026-06", "en"), "Jun 2026");
+  assert.equal(formatKnowledgeCutoff("2026-06", "zh"), "2026年6月");
+  assert.equal(formatKnowledgeCutoff("2026-05-18", "zh"), "2026年5月18日");
 });
 
 test("display keeps tiny decimal prices and computes discounts without float rounding", () => {
