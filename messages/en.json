@@ -24,6 +24,14 @@
       "title": "Bee Desktop App for Mac",
       "description": "Bee for Mac shares your unused ChatGPT, Claude and Google subscription quota from the menu bar. Sign in in the browser, pause anytime and see what you earn."
     },
+    "egress": {
+      "title": "Residential Egress (Experimental)",
+      "description": "Send TCP connections out through real home internet connections. Prepaid session blocks, standard HTTPS CONNECT, nothing to install. Experimental, limited rollout."
+    },
+    "egressHosts": {
+      "title": "Host Residential Egress (Experimental)",
+      "description": "Share spare upload from your home connection as an egress host. Turn it on in Bee, set your own limits and earn for each completed session. Experimental."
+    },
     "security": {
       "title": "Security & TEE Verification",
       "description": "How TokHive protects Claude and GPT API requests: an AMD SEV-SNP confidential VM, credential isolation, signed receipts and an open-source verifier."
@@ -52,7 +60,8 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "language": "Language",
-    "switchLanguage": "中文"
+    "switchLanguage": "中文",
+    "egress": "Egress"
   },
   "Footer": {
     "product": "PRODUCT",
@@ -76,7 +85,8 @@
     "privacyShort": "Privacy",
     "aupShort": "AUP",
     "telegram": "Telegram",
-    "discord": "Discord"
+    "discord": "Discord",
+    "egress": "Residential Egress"
   },
   "Legal": {
     "englishOnly": "This policy is available in English only."
@@ -1044,6 +1054,453 @@
       "title": "Found something? Tell us first.",
       "lead": "Report a vulnerability in any TokHive component, including Hive, Bee, the TEE, the verifier and this website, through GitHub's private vulnerability reporting on tokhive/tee. Only maintainers can see the report. We reply within 48 hours.",
       "report": "Report a vulnerability ↗"
+    }
+  },
+  "Egress": {
+    "hero": {
+      "badge": "Experimental · limited rollout",
+      "titleLine1": "A real home IP,",
+      "titleLine2": "on demand.",
+      "lead": "Send individual TCP sessions out through home connections shared by TokHive hosts. Pick an exit that is online now, prepay for a session, and connect with any standard HTTPS proxy. There is no client to install.",
+      "cta": "Open the console",
+      "how": "How it works",
+      "cardNote": "One block is 5 minutes plus 16 MiB of traffic for $0.006. Buy 1 to 24 at a time. Unused time is not refunded.",
+      "lifecycle": {
+        "title": "HOW A SESSION RUNS",
+        "sample": "SAMPLE",
+        "states": {
+          "catalog": "Matching an exit",
+          "lease": "6 blocks paid",
+          "stream": "Sending data over CONNECT",
+          "done": "Lease complete"
+        }
+      }
+    },
+    "notice": {
+      "tag": "Experimental",
+      "title": "What experimental means here.",
+      "lead": "Residential egress is available to a limited group while we work on coverage, pricing and abuse controls. Use it for testing and for automation that can tolerate a failure, not for traffic that must not fail.",
+      "items": {
+        "relay": "Relay mode only. All traffic passes through TokHive's gateway, and direct host endpoints are not available.",
+        "sla": "No SLA. Coverage, latency and exit IPs change as hosts join and leave.",
+        "changes": "Features, limits and prices can change or be withdrawn without notice."
+      }
+    },
+    "steps": {
+      "eyebrow": "How it works",
+      "title": "Four steps to a residential IP.",
+      "meta": "TCP CONNECT · TLS end-to-end",
+      "items": {
+        "catalog": {
+          "title": "Pick an exit",
+          "description": "Browse the exits that are online now. Every exit costs the same per session. The exit IP is shown before you pay."
+        },
+        "prepay": {
+          "title": "Prepay a session",
+          "description": "Buy 1 to 24 blocks in one call. The cost is taken from your withdrawable balance, and the price is locked in when the lease is created."
+        },
+        "connect": {
+          "title": "Connect",
+          "description": "Send a standard HTTP CONNECT request to the gateway using your egress key. curl, browsers and SDKs work as they are, with no plugin."
+        },
+        "exit": {
+          "title": "Leave from a home line",
+          "description": "The host's Bee connects to your target over its home connection. Your TLS session runs end to end, so the host only forwards bytes it cannot read."
+        }
+      }
+    },
+    "protocol": {
+      "eyebrow": "Protocol",
+      "title": "A standard HTTPS proxy, with no proprietary protocol.",
+      "lead": "You send an HTTP/1.1 CONNECT request to the gateway over TLS, authenticated with your egress key as a bearer token. Once it succeeds, you have a raw tunnel to the target.",
+      "note": "Ports 443 and 80 are the only ones allowed. A TLS session on port 443 stays encrypted end to end; traffic on port 80 is plaintext. Ports such as 22, 25, 445 and 3389 are refused. IP literals and private ranges are rejected after DNS resolution.",
+      "docs": "Read the API reference →",
+      "aup": "Acceptable use →",
+      "terminal": "egress session",
+      "fields": {
+        "auth": {
+          "label": "auth",
+          "value": "Bearer egress key"
+        },
+        "tls": {
+          "label": "client ↔ target",
+          "value": "TLS 1.3, end to end"
+        },
+        "scheme": {
+          "label": "scheme",
+          "value": "HTTP CONNECT over TLS"
+        }
+      }
+    },
+    "pricing": {
+      "eyebrow": "Pricing",
+      "title": "How you are charged.",
+      "lead": "Every exit costs the same, and you buy it in session blocks. One block gives you 5 minutes and 16 MiB of traffic for $0.006, which is less than a cent. Buy as many blocks as the time and traffic you need.",
+      "facts": {
+        "duration": {
+          "label": "Time per block",
+          "value": "5 min",
+          "note": "The clock starts when you buy, whether or not you are using the exit. The session ends when it runs out."
+        },
+        "traffic": {
+          "label": "Traffic per block",
+          "value": "16 MiB",
+          "note": "Uploads and downloads count together, and the session ends when it is used up. 1 MiB is about 1.05 MB."
+        },
+        "price": {
+          "label": "Price per block",
+          "value": "$0.006",
+          "note": "Same on every exit. Two blocks cost two times $0.006, and so on."
+        }
+      },
+      "ladder": {
+        "blocks": "{count, plural, one {# block} other {# blocks}}",
+        "minutes": "{minutes} min",
+        "hours": "{hours, plural, one {1 hour} other {# hours}}",
+        "mib": "{mib} MiB",
+        "columns": {
+          "blocks": "Blocks",
+          "time": "Time",
+          "traffic": "Traffic cap",
+          "price": "Total cost"
+        },
+        "note": "For example, 6 blocks give you 30 minutes and up to 96 MiB for $0.036. The session ends as soon as the time or the traffic runs out."
+      },
+      "rules": {
+        "eyebrow": "How billing works",
+        "title": "A few simple rules.",
+        "items": {
+          "prepay": {
+            "title": "Pay first, then use it",
+            "description": "The full cost is taken from your withdrawable balance when you buy. Promotional credits cannot be used, and you cannot buy without enough balance."
+          },
+          "whichever": {
+            "title": "It ends when the time or the traffic runs out",
+            "description": "With one block, the session still ends after 16 MiB, even if 5 minutes have not passed. Open connections are closed at that point."
+          },
+          "stack": {
+            "title": "More blocks mean more time and more traffic",
+            "description": "Both caps add up per block. You can buy up to 24 blocks at a time, which is 2 hours and 384 MiB."
+          },
+          "norenew": {
+            "title": "No refunds and no renewals",
+            "description": "Time you paid for and did not use is not refunded. When a session is nearly used up, buy a new one."
+          },
+          "limits": {
+            "title": "Up to 32 sessions at once",
+            "description": "Each account can hold 32 active sessions, and each session allows 8 connections at the same time."
+          }
+        }
+      },
+      "estimate": "How many blocks to buy: divide the minutes you need by 5, then divide the traffic you expect in MiB by 16, and take the larger result. If you are not sure, buy a few extra blocks. Each one costs less than a cent."
+    },
+    "visibility": {
+      "eyebrow": "Privacy",
+      "title": "Who can see what.",
+      "lead": "TLS runs between your client and the target, so neither TokHive nor the host can read what you send. The host never learns who you are.",
+      "party": "Party",
+      "columns": {
+        "payload": "Payload",
+        "payloadShort": "Body",
+        "hostname": "Target host",
+        "hostnameShort": "Host",
+        "buyer": "Buyer identity",
+        "buyerShort": "Buyer",
+        "exit": "Exit IP",
+        "exitShort": "IP"
+      },
+      "parties": {
+        "relay": "TokHive gateway",
+        "host": "Egress host",
+        "target": "Target site"
+      },
+      "canSee": "visible",
+      "cannotSee": "not visible",
+      "note": "Hostnames and byte counts are kept for 30 days for abuse review, then reduced to salted hashes. During the lease the host can see the target hostname, but not your account, key or payload."
+    },
+    "limits": {
+      "eyebrow": "Limitations",
+      "title": "What egress cannot do.",
+      "items": {
+        "tcp": {
+          "title": "TCP only",
+          "description": "Version 1 supports HTTP CONNECT over TCP only. UDP, QUIC and SOCKS5 UDP associate are not supported."
+        },
+        "ports": {
+          "title": "Only a few ports",
+          "description": "Port 443 is open by default and 80 is available on request. Mail, SSH, SMB, RDP, Redis and similar ports are refused."
+        },
+        "private": {
+          "title": "No private networks",
+          "description": "Loopback, RFC1918, CGNAT, link-local and IPv4-mapped IPv6 targets are rejected after resolution."
+        },
+        "sla": {
+          "title": "The probe is not a guarantee",
+          "description": "TokHive measures and signs the exit when the lease starts, but one probe cannot prove the path of every packet that follows."
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Before you start.",
+      "items": {
+        "experimental": {
+          "question": "Why is this labelled experimental?",
+          "answer": "Relay mode works, but coverage, host supply and abuse tooling are still being worked on. You may find gaps, so do not put production traffic on it yet."
+        },
+        "anonymous": {
+          "question": "Is this an anonymity service?",
+          "answer": "No. Buyers are verified, targets are logged and the acceptable use policy applies. Egress gives you a residential source IP. It does not make you anonymous."
+        },
+        "udp": {
+          "question": "Can I send UDP?",
+          "answer": "Not yet. CONNECT carries TCP streams only. UDP would need a separate MASQUE endpoint, which is not part of this release."
+        },
+        "offline": {
+          "question": "What happens if a host disconnects?",
+          "answer": "The lease is interrupted. Prepaid time is not refunded, although failures on our side are credited when we can trace them to us. Use the batch endpoint to spread long jobs across several exits."
+        },
+        "refund": {
+          "question": "Why can't sessions be refunded?",
+          "answer": "Each block costs a fraction of a cent. Processing refunds would cost more than the refunds themselves and would invite abuse, so buy the number of blocks the job needs."
+        },
+        "access": {
+          "question": "How do I get access?",
+          "answer": "Sign in to the console, add funds to your withdrawable balance and create a lease. During the experimental period, access may be limited by region or by account review."
+        }
+      }
+    },
+    "cta": {
+      "title": "Try it on one session.",
+      "lead": "One block is 5 minutes plus 16 MiB of traffic for less than a cent. Start with a single exit, then use batches as you need more.",
+      "button": "Open the console",
+      "hosts": "Have a residential line? Host egress →"
+    },
+    "tape": {
+      "tcp": "TCP CONNECT only",
+      "tls": "TLS end-to-end",
+      "ports": "80 or 443 only",
+      "blocks": "5-min session blocks",
+      "concurrency": "32 leases per buyer",
+      "identity": "Hosts don't see who you are",
+      "holdback": "30-day host holdback",
+      "probe": "Signed exit probe"
+    },
+    "clients": {
+      "eyebrow": "Client compatibility",
+      "title": "The same lease can also be a VLESS link.",
+      "lead": "If you already use v2rayN, sing-box, mihomo or Xray, add the subscription and every active lease shows up as a proxy. Nothing else about the session changes: the same blocks, the same 80/443 policy and the same byte cap.",
+      "terminal": "egress subscription",
+      "note": "The VLESS entry is experimental, like the rest of egress. TLS ends at the gateway and plain VLESS runs inside it, so clients must connect with security=tls.",
+      "items": {
+        "subscription": {
+          "title": "One URL, every lease",
+          "description": "format=vless returns a base64-encoded list of vless:// links. Clients import each line as its own profile."
+        },
+        "clash": {
+          "title": "Clash and mihomo",
+          "description": "format=clash&transport=vless returns the same sessions as a Clash profile, with one type: vless proxy per lease."
+        },
+        "single": {
+          "title": "One lease at a time",
+          "description": "The console can also give you a single link per lease, with its expiry time and byte cap, for testing one exit."
+        }
+      },
+      "fields": {
+        "format": {
+          "label": "format",
+          "value": "vless, or clash&transport=vless"
+        },
+        "header": {
+          "label": "auth",
+          "value": "Bearer API key"
+        }
+      }
+    }
+  },
+  "EgressHosts": {
+    "hero": {
+      "badge": "Experimental · invitation only",
+      "titleLine1": "Lend your line.",
+      "titleLine2": "Earn per session.",
+      "lead": "Hosts share spare upload from their home connection with buyers who need a residential IP. Egress mode is off by default in Bee and limited to allowlisted ports. It never exposes your network or your identity.",
+      "cta": "Apply in the console",
+      "how": "See how hosting works",
+      "cardTitle": "EGRESS HOST",
+      "cardNote": "Buyers pay $0.006 for each session block, and 70% of that goes to the host. Values are from the current experimental terms, and coverage is limited.",
+      "stats": {
+        "block": {
+          "label": "Block price (5 min + 16 MiB)",
+          "value": "$0.006"
+        },
+        "holdback": {
+          "label": "Earnings holdback",
+          "value": "30 days"
+        },
+        "mode": {
+          "label": "Transport",
+          "value": "Relay only"
+        }
+      }
+    },
+    "notice": {
+      "tag": "Experimental",
+      "title": "Hosting is invite-only for now.",
+      "lead": "We are working through ISP compliance, abuse handling and payouts with a small group of hosts. Applications are reviewed by hand, and egress mode can be paused for a host or a region at any time."
+    },
+    "steps": {
+      "eyebrow": "How hosting works",
+      "title": "Turn it on, set your limits.",
+      "meta": "Bee 1.x · residential mode",
+      "items": {
+        "optin": {
+          "title": "Turn on egress",
+          "description": "Residential mode is a separate switch in Bee, off by default and independent of token sharing. Turn it off whenever you want."
+        },
+        "limits": {
+          "title": "Set your limits",
+          "description": "Choose the number of concurrent streams, a bandwidth cap and the ports to allow. Bee enforces these locally, not only at the gateway."
+        },
+        "tokens": {
+          "title": "Verify each lease",
+          "description": "Every lease carries a short-lived token signed by TokHive and bound to your device and the policy hash. Bee verifies it before connecting to anything."
+        },
+        "earn": {
+          "title": "Get paid per session",
+          "description": "Each completed session block is credited to your earnings balance. Failed connections and platform-rejected targets pay nothing."
+        }
+      }
+    },
+    "safety": {
+      "eyebrow": "Built-in protections",
+      "title": "Your network stays closed to buyers.",
+      "details": "Read the provider security notes →",
+      "items": {
+        "lan": {
+          "label": "LAN",
+          "title": "Private ranges are refused",
+          "description": "Loopback, RFC1918, CGNAT, link-local and IPv4-mapped IPv6 targets are rejected after DNS resolution. Buyers cannot reach your router or devices."
+        },
+        "tls": {
+          "label": "CONTENT",
+          "title": "Bytes stay encrypted",
+          "description": "Buyers run TLS to the target through your line. You forward ciphertext and cannot read or modify it."
+        },
+        "tokens": {
+          "label": "LEASES",
+          "title": "Signed, short-lived tokens",
+          "description": "Each lease is authorized by a short-lived token bound to one policy version and checked locally by Bee."
+        },
+        "identity": {
+          "label": "IDENTITY",
+          "title": "You never see who the buyer is",
+          "description": "You never see the buyer's account, key or contact details. The console shows only lease counts and byte totals."
+        },
+        "switch": {
+          "label": "OFF SWITCH",
+          "title": "Stop instantly",
+          "description": "Stopping Bee or turning off the egress switch closes every open stream at once and rejects new leases."
+        },
+        "open": {
+          "label": "SOFTWARE",
+          "title": "Open source",
+          "description": "Bee is MIT-licensed and public on GitHub, so you can read the code that enforces these policies or build it yourself."
+        }
+      }
+    },
+    "earnings": {
+      "eyebrow": "Earnings",
+      "title": "Each block earns you $0.0042.",
+      "lead": "Earnings are counted per session block. A buyer pays $0.006 for each block, the platform takes 30% as commission, and the remaining 70% is credited to your earnings.",
+      "split": {
+        "title": "How one block is split",
+        "paid": "Buyer pays",
+        "platform": "Platform commission (30%)",
+        "host": "Your earnings (70%)"
+      },
+      "items": {
+        "session": "You earn $0.0042 for each completed block. Every 1,000 blocks add up to $4.20.",
+        "holdback": "30-day holdback, then withdraw through the existing wallet.",
+        "payout": "Failed dials and platform-rejected targets earn nothing and cost you nothing."
+      },
+      "statement": {
+        "title": "STATEMENT · EXPERIMENTAL",
+        "illustrative": "ILLUSTRATIVE",
+        "sessions": "Blocks bought by buyers",
+        "gross": "Total sales",
+        "commission": "Platform commission (30%)",
+        "credited": "Credited to you (pending)",
+        "note": "This is only an example, at the launch block price. How many blocks you sell depends on demand in your country and network. There is no minimum or guaranteed amount."
+      }
+    },
+    "requirements": {
+      "eyebrow": "Requirements",
+      "title": "What you need to host.",
+      "lead": "We review hosts before enabling egress. The connection must be yours to share, and the machine must stay online while you host.",
+      "items": {
+        "line": {
+          "title": "A residential line",
+          "description": "A home broadband connection with spare upload. Metered, mobile or shared building links are reviewed case by case."
+        },
+        "region": {
+          "title": "A supported country",
+          "description": "Coverage is limited to countries where we have settled how ISP terms and abuse handling work."
+        },
+        "isp": {
+          "title": "An ISP that allows it",
+          "description": "Check your contract first. Running a proxy can breach residential terms, and that risk stays with you."
+        },
+        "bee": {
+          "title": "Bee on a machine you control",
+          "description": "Bee must stay connected while hosting. Egress mode runs alongside token sharing without changing it."
+        }
+      }
+    },
+    "risks": {
+      "eyebrow": "Risk & compliance",
+      "title": "Know the risks before you start.",
+      "title2": "RISKS YOU TAKE ON",
+      "items": {
+        "experimental": "This is an experimental feature. Features, rates and eligibility can change, and egress mode can be paused for your host or region.",
+        "availability": "Disconnects, IP changes and ISP maintenance reduce your earnings and are recorded on your host record.",
+        "abuse": "If a buyer is reported for abuse, your egress may be suspended while we investigate, and settlement for that period may be withheld."
+      },
+      "terms": "Read the Terms for Providers →",
+      "aup": "Read the Acceptable Use Policy →",
+      "isp": "Your ISP contract governs this. Some residential providers prohibit proxies or reselling connectivity, and TokHive cannot argue your case with the ISP for you.",
+      "consent": "Enabling egress requires an explicit confirmation in both Bee and the console. Token sharing, updates and defaults never switch it on."
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Before you host.",
+      "items": {
+        "what": {
+          "question": "What exactly do buyers get?",
+          "answer": "A TCP session that leaves from your residential IP, limited to allowlisted ports and capped by time and bytes. They get no access to your device or your account."
+        },
+        "when": {
+          "question": "When can I host?",
+          "answer": "Applications are reviewed by hand during the experimental period. Existing TokHive providers in supported countries are considered first."
+        },
+        "howmuch": {
+          "question": "How much can I earn?",
+          "answer": "You earn $0.0042 for every block you sell, which is the $0.006 the buyer pays minus the 30% platform commission. How many blocks you sell depends on demand in your country, your upload capacity and how long you host. Income is not guaranteed."
+        },
+        "safe": {
+          "question": "Can buyers see my files or devices?",
+          "answer": "No. Egress carries one TCP stream to a public target. Private ranges are blocked after resolution, and the payload stays inside the buyer's TLS."
+        },
+        "stop": {
+          "question": "How do I stop?",
+          "answer": "Switch egress off in Bee or the console. Open streams close immediately, and pending earnings are unaffected."
+        }
+      }
+    },
+    "cta": {
+      "title": "Put your spare upload to work.",
+      "lead": "Apply from the console. While the feature is experimental, we review hosts in small batches.",
+      "button": "Apply in the console",
+      "buyers": "Need an exit instead? Buy egress →"
     }
   }
 }
