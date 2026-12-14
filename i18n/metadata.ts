@@ -5,7 +5,7 @@ import { LANGUAGE_TAGS, localizedPath, routing, type Locale } from "./routing";
 export const SITE_URL = "https://tokhive.ai";
 
 /** Translated pages listed in the sitemap, without a locale prefix. The policies are listed separately. */
-export const INDEXED_PAGES = ["/", "/models", "/network", "/providers", "/egress", "/egress/hosts", "/security"] as const;
+export const INDEXED_PAGES = ["/", "/models", "/network", "/live", "/providers", "/bee", "/egress", "/egress/hosts", "/security"] as const;
 
 /** Open Graph locale for each site locale. */
 const OG_LOCALES: Record<Locale, string> = { en: "en_US", zh: "zh_CN" };
@@ -51,13 +51,15 @@ export function socialMetadata(
   };
 }
 
-type PageKey = "models" | "network" | "providers" | "security" | "egress" | "egressHosts";
+type PageKey = "models" | "network" | "live" | "providers" | "bee" | "security" | "egress" | "egressHosts";
 
 /** The URL of each translated marketing page; the message key is not always the path. */
 const PAGE_PATHS: Record<PageKey, string> = {
   models: "/models",
   network: "/network",
+  live: "/live",
   providers: "/providers",
+  bee: "/bee",
   security: "/security",
   egress: "/egress",
   egressHosts: "/egress/hosts",

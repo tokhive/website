@@ -5,12 +5,14 @@ import { useState } from "react";
 import { formatTokensM } from "@/lib/format";
 import { LINKS } from "@/lib/links";
 import { ModelsStatus, useModels } from "@/components/ModelsProvider";
-import { estimateModelCost, formatInputPrice, modelSavings, priceDifference } from "@/lib/public-models";
+import { estimateModelCost, estimatesFromTokens, formatInputPrice, modelSavings, priceDifference } from "@/lib/public-models";
 
 export function CostCalculator() {
   const t = useTranslations("Models.calculator");
   const common = useTranslations("Common");
-  const { models, status } = useModels();
+  const { models: listed, status } = useModels();
+  // The sliders count input and output tokens, which is not what an image model's bill is made of.
+  const models = listed.filter(estimatesFromTokens);
   const [modelId, setModelId] = useState("");
   const [inM, setInM] = useState(300);
   const [outM, setOutM] = useState(60);

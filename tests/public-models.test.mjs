@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { test } from "node:test";
 import { createMockServer } from "../mock/server.mjs";
 import fixture from "../mock/models.json" with { type: "json" };
-import { comparePrices, estimateModelCost, fetchModelPrices, formatContextWindow, formatInputPrice, modelPlatformLabel, modelSavings, offeredFirst, parseModelPrices, platformOrder, priceDifference, showsNoSupply } from "../lib/public-models.ts";
+import { comparePrices, estimateModelCost, estimatesFromTokens, fetchModelPrices, formatContextWindow, formatInputPrice, modelPlatformLabel, modelSavings, offeredFirst, parseModelPrices, platformOrder, priceDifference, quickStartCurl, showsNoSupply } from "../lib/public-models.ts";
 
 async function start(t, scenario) {
   const server = createMockServer({ scenario });
@@ -32,6 +32,8 @@ test("homepage client supports empty and unavailable results and rejects a 503",
   await assert.rejects(fetchModelPrices(error), /503/);
 });
 
+const imageModel = (body) => body.models.find((model) => model.kind === "image");
+
 test("invalid API data cannot silently display incorrect prices", () => {
   for (const change of [
     (body) => { body.currency = "EUR"; },
@@ -46,6 +48,16 @@ test("invalid API data cannot silently display incorrect prices", () => {
     (body) => { body.models[0].context_window = -1; },
     (body) => { body.models[0].capabilities = ["coding", "coding"]; },
     (body) => { delete body.models[0].official_prices.cache_read; },
+    (body) => { delete body.models[0].protocol; },
+    (body) => { body.models[0].protocol = ""; },
+    (body) => { delete body.models[0].kind; },
+    (body) => { body.models[0].kind = ""; },
+    (body) => { delete body.models[0].cache_mode; },
+    (body) => { body.models[0].cache_mode = ""; },
+    (body) => { body.models[0].cache_mode = 1; },
+    (body) => { delete imageModel(body).official_prices.output_image; },
+    (body) => { delete imageModel(body).minimum_prices.output_image; },
+    (body) => { imageModel(body).minimum_prices.output_image = 51; },
   ]) {
     const body = structuredClone(fixture);
     change(body);
@@ -121,4 +133,91 @@ test("only Anthropic models leave missing capacity blank", () => {
   assert.equal(showsNoSupply("openai"), true);
   assert.equal(showsNoSupply("google"), true);
   assert.equal(showsNoSupply("anthropic"), false);
+});
+
+test("Gemini models are listed and a protocol added after the page was built leaves only its models out", () => {
+  const gemini = parseModelPrices(fixture).models.find((model) => model.protocol === "gemini");
+  assert.equal(gemini?.platform, "google");
+  const body = structuredClone(fixture);
+  body.models.push({ id: "future-model", protocol: "realtime", prices: "in a shape this page has never seen" });
+  assert.deepEqual(parseModelPrices(body).models.map((model) => model.id), fixture.models.map((model) => model.id));
+});
+
+test("an image model lists the price of the image tokens it outputs", () => {
+  const models = parseModelPrices(fixture).models;
+  const image = models.find((model) => model.id === "gemini-nano-banana-3");
+  assert.equal(image.kind, "image");
+  assert.deepEqual(image.official_prices, { input: "1.5", output: "7.5", output_image: "30" });
+  assert.deepEqual(image.minimum_prices, { input: "1.275", output: "6.375", output_image: "25.5" });
+  assert.deepEqual(models.filter((model) => model.kind === "image").map((model) => model.id), ["gemini-3.1-flash-image", "gemini-nano-banana-3"]);
+  assert.ok(models.filter((model) => model.kind !== "image").every((model) => !Object.hasOwn(model.official_prices, "output_image")));
+
+  // Beside the cache items of its cache mode, and with nobody offering it.
+  const body = structuredClone(fixture);
+  const cached = imageModel(body);
+  cached.cache_mode = "read";
+  cached.official_prices.cache_read = "0.05";
+  cached.minimum_prices = null;
+  cached.minimum_input_price = null;
+  const parsed = parseModelPrices(body).models.find((model) => model.id === cached.id);
+  assert.deepEqual(parsed.official_prices, { input: "0.5", output: "3", output_image: "60", cache_read: "0.05" });
+  assert.equal(parsed.minimum_prices, null);
+
+  // Its images are most of the bill, which the calculator's two token counts cannot express.
+  assert.equal(estimatesFromTokens(image), false);
+  assert.equal(estimatesFromTokens(models.find((model) => model.id === "gpt-5")), true);
+});
+
+test("a price item this page does not expect leaves only its model out", () => {
+  const text = (body) => body.models.find((model) => model.id === "gpt-5");
+  for (const [pick, change] of [
+    // An item Hive added after the page was built, in either table or only one.
+    [text, (model) => { model.official_prices.input_audio = "10"; model.minimum_prices.input_audio = "9"; }],
+    [text, (model) => { model.official_prices.input_audio = "10"; }],
+    [text, (model) => { model.minimum_prices.input_audio = "9"; }],
+    // Its price need not have a shape this page knows.
+    [text, (model) => { model.official_prices.tiers = [{ above_tokens: 200000, input: "2.5" }]; }],
+    // A known item on a model that does not bill it.
+    [text, (model) => { model.official_prices.output_image = "30"; model.minimum_prices.output_image = "25.5"; }],
+    [text, (model) => { model.official_prices.cache_write_5m = "1.25"; }],
+    [imageModel, (model) => { model.kind = "video"; }],
+  ]) {
+    const body = structuredClone(fixture);
+    const model = pick(body);
+    change(model);
+    assert.deepEqual(
+      parseModelPrices(body).models.map((parsed) => parsed.id),
+      fixture.models.map((listed) => listed.id).filter((id) => id !== model.id),
+    );
+  }
+});
+
+test("a cache mode added after the page was built leaves only its model out", () => {
+  for (const change of [
+    // Whichever cache items it bills, known ones or new ones.
+    (model) => { model.cache_mode = "read_write_24h"; },
+    (model) => { model.cache_mode = "read_write_24h"; model.official_prices.cache_write_24h = "6"; model.minimum_prices.cache_write_24h = "5.4"; },
+    (model) => { model.cache_mode = "implicit"; delete model.official_prices.cache_read; delete model.minimum_prices.cache_read; },
+  ]) {
+    const body = structuredClone(fixture);
+    const model = body.models.find((listed) => listed.cache_mode !== "none" && listed.minimum_prices !== null);
+    change(model);
+    assert.deepEqual(
+      parseModelPrices(body).models.map((parsed) => parsed.id),
+      fixture.models.map((listed) => listed.id).filter((id) => id !== model.id),
+    );
+  }
+});
+
+test("quick start calls each model through the API Hive serves it on", () => {
+  const messages = quickStartCurl({ id: "claude-sonnet-4", protocol: "messages" });
+  assert.match(messages, /^curl https:\/\/api\.tokhive\.ai\/anthropic\/v1\/messages /);
+  assert.match(messages, /x-api-key: \$HIVE_API_KEY/);
+  assert.match(messages, /"model":"claude-sonnet-4","max_tokens":/);
+  const gemini = quickStartCurl({ id: "gemini-3.8-flash", protocol: "gemini" });
+  assert.match(gemini, /^curl https:\/\/api\.tokhive\.ai\/gemini\/v1beta\/models\/gemini-3\.8-flash:generateContent /);
+  assert.match(gemini, /x-goog-api-key: \$HIVE_API_KEY/);
+  const responses = quickStartCurl({ id: "o3", protocol: "responses" });
+  assert.match(responses, /^curl https:\/\/api\.tokhive\.ai\/v1\/chat\/completions /);
+  assert.match(responses, /"model":"o3"/);
 });

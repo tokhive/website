@@ -11,7 +11,7 @@ import { ModelsStatus, useModels } from "@/components/ModelsProvider";
 import { useNetworkSnapshot } from "@/components/network/useNetworkSnapshot";
 import {
   comparePrices, formatContextWindow, formatInputPrice,
-  modelPlatformLabel, modelSavings, offeredFirst, platformColor, platformOrder, PRICE_ITEMS, showsNoSupply,
+  modelPlatformLabel, modelSavings, offeredFirst, platformColor, platformOrder, PRICE_ITEMS, quickStartCurl, showsNoSupply,
   type PublicModelPrice as Model,
 } from "@/lib/public-models";
 
@@ -32,13 +32,6 @@ const COLS = "grid grid-cols-[2.2fr_1fr_.8fr_1.8fr_1fr_.9fr_32px] gap-4 px-5";
 
 const parseList = <T extends string>(raw: string | null, allowed: readonly T[]) =>
   (raw ? raw.split(",") : []).filter((x): x is T => (allowed as readonly string[]).includes(x));
-
-const curl = (id: string) =>
-  [
-    "curl https://api.tokhive.ai/v1/chat/completions \\",
-    '  -H "Authorization: Bearer $HIVE_API_KEY" \\',
-    `  -d '{"model":"${id}","messages":[…]}'`,
-  ].join("\n");
 
 /** Known capabilities are translated; others show as Hive reports them. */
 function useCapabilityLabel() {
@@ -337,10 +330,15 @@ function Savings({ model }: { model: Model }) {
 function PriceSummary({ model }: { model: Model }) {
   const t = useTranslations("Models.explorer");
   const common = useTranslations("Common");
+  const ours = model.minimum_prices, official = model.official_prices;
+  // An image model's images are billed at a price of their own, beside input and output.
+  const image = model.kind === "image";
   return (
     <span className="flex flex-col gap-[3px] font-mono">
-      <span>{model.minimum_prices === null ? common("comingBackSoon") : `${priceLabel(model.minimum_prices.input)} / ${priceLabel(model.minimum_prices.output)}`}</span>
-      <span className="text-xs text-muted-2">{t("official", { input: priceLabel(model.official_prices.input), output: priceLabel(model.official_prices.output) })}</span>
+      <span>{ours === null ? common("comingBackSoon") : `${priceLabel(ours.input)} / ${priceLabel(ours.output)}`}</span>
+      {image && ours !== null && <span>{t("imageOutput", { price: priceLabel(ours.output_image) })}</span>}
+      <span className="text-xs text-muted-2">{t("official", { input: priceLabel(official.input), output: priceLabel(official.output) })}</span>
+      {image && <span className="text-xs text-muted-2">{t("officialImageOutput", { price: priceLabel(official.output_image) })}</span>}
     </span>
   );
 }
@@ -371,8 +369,8 @@ function ModelDetails({ model, mobile = false }: { model: Model; mobile?: boolea
         </div>
         {!mobile && (
           <div className="min-w-0 rounded-xl border border-paper/8 bg-bg px-4 py-3.5 leading-[1.7]">
-            <div className="mb-2 flex justify-between text-muted-2"><span>{t("details.quickStart")}</span><CopyButton text={curl(model.id)} /></div>
-            {curl(model.id).split("\n").map((line, index) => <div key={index} className="overflow-x-auto whitespace-pre text-code">{line}</div>)}
+            <div className="mb-2 flex justify-between text-muted-2"><span>{t("details.quickStart")}</span><CopyButton text={quickStartCurl(model)} /></div>
+            {quickStartCurl(model).split("\n").map((line, index) => <div key={index} className="overflow-x-auto whitespace-pre text-code">{line}</div>)}
           </div>
         )}
       </div>
