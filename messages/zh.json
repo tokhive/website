@@ -1093,7 +1093,7 @@
       "items": {
         "catalog": {
           "title": "选一个代理 IP",
-          "description": "IP 出口列表里每个出口都标好了价格。具体是哪个 IP，要等购买后显示。"
+          "description": "浏览当前在线的出口，每个出口的会话价格相同。出口 IP 在付款前就能看到。"
         },
         "prepay": {
           "title": "买会话包",

@@ -1093,7 +1093,7 @@
       "items": {
         "catalog": {
           "title": "Pick an exit",
-          "description": "Browse the exits that are online now. Every exit costs the same per session. The exact IP is shown only after you have bought the lease."
+          "description": "Browse the exits that are online now. Every exit costs the same per session. The exit IP is shown before you pay."
         },
         "prepay": {
           "title": "Prepay a session",
