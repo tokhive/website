@@ -5,8 +5,9 @@ import { createMockServer } from "../mock/server.mjs";
 import fixture from "../mock/network.json" with { type: "json" };
 import requestsFixture from "../mock/network-requests.json" with { type: "json" };
 import {
-  fetchNetworkRequests, fetchPublicNetwork, formatDuration, formatTokens, mergeRequests,
-  parsePublicNetwork, planLabel, servesGoogle, shownVendors, verifiedShare,
+  FALLBACK_VENDOR_COLOR, fetchNetworkRequests, fetchPublicNetwork, formatDuration, formatTokens, mergeRequests,
+  NET_VENDOR_COLORS, parseNetworkRequests, parsePublicNetwork, planLabel, servesGoogle, shownVendors, usageTokens,
+  vendorColor, vendorName, verifiedShare,
 } from "../lib/public-network.ts";
 
 async function start(t, scenario = "default") {
@@ -34,10 +35,57 @@ test("network client reads the public contract, empty markets and errors", async
   await assert.rejects(fetchNetworkRequests(failed), /503/);
 });
 
-test("network responses with unknown vendors or short series are refused", () => {
-  assert.throws(() => parsePublicNetwork({ ...fixture, models: [{ ...fixture.models[0], vendor: "mistral" }] }), /Invalid/);
+test("network responses with empty vendors, bad counts, or short series are refused", () => {
+  assert.throws(() => parsePublicNetwork({ ...fixture, models: [{ ...fixture.models[0], vendor: "" }] }), /Invalid/);
   assert.throws(() => parsePublicNetwork({ ...fixture, usage: { ...fixture.usage, "7d": fixture.usage["7d"].slice(1) } }), /Invalid/);
   assert.throws(() => parsePublicNetwork({ ...fixture, provider_earnings_usd: "-1" }), /Invalid/);
+  assert.throws(
+    () => parsePublicNetwork({
+      ...fixture,
+      usage: { ...fixture.usage, "24h": fixture.usage["24h"].map((p, i) => (i === 0 ? { ...p, zhipu: -5 } : p)) },
+    }),
+    /Invalid/,
+  );
+});
+
+test("zhipu and future vendors are accepted without breaking network or live data", () => {
+  const withZhipuAndFuture = parsePublicNetwork({
+    ...fixture,
+    usage: Object.fromEntries(Object.entries(fixture.usage).map(([range, points]) => [
+      range,
+      points.map((point, i) => ({
+        ...point,
+        zhipu: range === "24h" && i === 0 ? 161334 : 0,
+        mistral: range === "7d" && i === 0 ? 4200 : 0,
+      })),
+    ])),
+    models: [
+      ...fixture.models,
+      { model: "glm-5.4", vendor: "zhipu", tokens: 161334, capacity_free_pct: null },
+      { model: "mistral-large", vendor: "mistral", tokens: 4200, capacity_free_pct: 50 },
+    ],
+    attestations: {
+      ...fixture.attestations,
+      recent: [
+        ...fixture.attestations.recent,
+        { receipt: "abc123", model: "glm-5.4", vendor: "zhipu", upstream: "open.bigmodel.cn", signed_at: "2026-12-21T09:39:14Z" },
+      ],
+    },
+  });
+  assert.equal(usageTokens(withZhipuAndFuture.usage["24h"][0], "zhipu"), 161334);
+  assert.equal(usageTokens(withZhipuAndFuture.usage["7d"][0], "mistral"), 4200);
+  assert.equal(usageTokens(withZhipuAndFuture.usage["24h"][0], "missing"), 0);
+  assert.deepEqual(shownVendors(withZhipuAndFuture), ["anthropic", "openai", "zhipu", "mistral"]);
+  assert.equal(vendorName("zhipu"), "Zhipu");
+  assert.equal(vendorName("mistral"), "Mistral");
+  assert.equal(vendorColor("zhipu"), NET_VENDOR_COLORS.zhipu);
+  assert.equal(vendorColor("mistral"), FALLBACK_VENDOR_COLOR);
+  assert.equal(planLabel("zhipu", "pro"), "Zhipu Pro");
+
+  const reqs = parseNetworkRequests({
+    requests: [{ id: 99, model: "glm-5.4", vendor: "zhipu", tokens: 500, duration_ms: 1200, finished_at: "2026-12-21T09:39:14Z" }],
+  });
+  assert.equal(reqs[0].vendor, "zhipu");
 });
 
 test("Google is named only once the network serves it", () => {

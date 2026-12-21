@@ -1,13 +1,9 @@
 import { useTranslations } from "next-intl";
 import { formatInt } from "@/lib/format";
 import { showsNoSupply } from "@/lib/public-models";
-import { planLabel, type NetVendor, type PublicNetwork } from "@/lib/public-network";
+import { NET_VENDOR_COLORS, planLabel, vendorColor, type PublicNetwork } from "@/lib/public-network";
 
-export const NET_VENDOR_COLORS: Record<NetVendor, string> = {
-  anthropic: "#C8F031",
-  openai: "#F2F2EE",
-  google: "#8A8D92",
-};
+export { NET_VENDOR_COLORS };
 
 const CELLS = 30;
 const MODELS_SHOWN = 8;
@@ -45,7 +41,7 @@ export function ModelShareCard({ data }: { data: PublicNetwork | null }) {
             <div className="h-2 overflow-hidden rounded-[2px] bg-bg">
               <div
                 className="h-full"
-                style={{ width: `${((m.tokens / max) * 100).toFixed(1)}%`, background: NET_VENDOR_COLORS[m.vendor] }}
+                style={{ width: `${((m.tokens / max) * 100).toFixed(1)}%`, background: vendorColor(m.vendor) }}
               />
             </div>
             <span className="text-right font-mono text-[13px]">{((m.tokens / total) * 100).toFixed(1)}%</span>

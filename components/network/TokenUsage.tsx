@@ -3,9 +3,9 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Chip, Segmented } from "@/components/Chip";
-import { NET_VENDOR_COLORS } from "@/components/network/Breakdowns";
 import {
-  formatTokens, RANGE_POINTS, shownVendors, VENDOR_NAMES, type NetVendor, type PublicNetwork, type UsageRange,
+  formatTokens, RANGE_POINTS, shownVendors, usageTokens, vendorColor, vendorName,
+  type NetVendor, type PublicNetwork, type UsageRange,
 } from "@/lib/public-network";
 
 type VendorFilter = "All" | NetVendor;
@@ -24,22 +24,24 @@ export function TokenUsage({ data }: { data: PublicNetwork | null }) {
   const vendors = useMemo(() => shownVendors(data), [data]);
   const filters: VendorFilter[] = ["All", ...vendors];
 
+  const activeVendor: VendorFilter = vendor === "All" || vendors.includes(vendor) ? vendor : "All";
+
   const { bars, total, axisL, axisR } = useMemo(() => {
     const points = data?.usage[range] ?? [];
-    const shown: NetVendor[] = vendors.filter((v) => vendor === "All" || v === vendor);
-    const sum = (p: (typeof points)[number]) => shown.reduce((t, v) => t + p[v], 0);
+    const shown: NetVendor[] = vendors.filter((v) => activeVendor === "All" || v === activeVendor);
+    const sum = (p: (typeof points)[number]) => shown.reduce((t, v) => t + usageTokens(p, v), 0);
     const max = Math.max(0, ...points.map(sum)) || 1;
     return {
       bars: (points.length ? points : Array.from({ length: RANGE_POINTS[range] }, () => null)).map((p, i) => ({
         key: p?.start ?? String(i),
         label: p ? t("bar", { label: axisLabel(p.start, range, locale), tokens: formatTokens(sum(p)) }) : "",
-        segments: shown.map((v) => ({ v, pct: p ? (p[v] / max) * 96 : 0 })),
+        segments: shown.map((v) => ({ v, pct: p ? (usageTokens(p, v) / max) * 96 : 0 })),
       })),
       total: data ? formatTokens(points.reduce((t, p) => t + sum(p), 0)) : "—",
       axisL: points.length ? axisLabel(points[0].start, range, locale) : "",
       axisR: points.length ? axisLabel(points[points.length - 1].start, range, locale) : "",
     };
-  }, [data, vendors, range, vendor, locale, t]);
+  }, [data, vendors, range, activeVendor, locale, t]);
 
   return (
     <section className="token-usage rounded-card bg-surface p-8 max-sm:p-5">
@@ -54,8 +56,8 @@ export function TokenUsage({ data }: { data: PublicNetwork | null }) {
         <div className="flex flex-wrap gap-4">
           <div className="flex flex-wrap gap-1.5">
             {filters.map((v) => (
-              <Chip key={v} active={vendor === v} onClick={() => setVendor(v)}>
-                {v === "All" ? t("all") : VENDOR_NAMES[v]}
+              <Chip key={v} active={activeVendor === v} onClick={() => setVendor(v)}>
+                {v === "All" ? t("all") : vendorName(v)}
               </Chip>
             ))}
           </div>
@@ -73,7 +75,7 @@ export function TokenUsage({ data }: { data: PublicNetwork | null }) {
               <div
                 key={s.v}
                 className="rounded-[2px]"
-                style={{ height: `${s.pct.toFixed(1)}%`, background: NET_VENDOR_COLORS[s.v] }}
+                style={{ height: `${s.pct.toFixed(1)}%`, background: vendorColor(s.v) }}
               />
             ))}
           </div>
@@ -84,8 +86,8 @@ export function TokenUsage({ data }: { data: PublicNetwork | null }) {
         <div className="flex gap-[18px]">
           {vendors.map((v) => (
             <span key={v} className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-[2px]" style={{ background: NET_VENDOR_COLORS[v] }} />
-              {VENDOR_NAMES[v]}
+              <span className="h-2.5 w-2.5 rounded-[2px]" style={{ background: vendorColor(v) }} />
+              {vendorName(v)}
             </span>
           ))}
         </div>

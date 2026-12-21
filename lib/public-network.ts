@@ -1,6 +1,6 @@
-export type NetVendor = "openai" | "anthropic" | "google";
+export type NetVendor = string;
 export type UsageRange = "24h" | "7d" | "30d";
-export type UsagePoint = { start: string; openai: number; anthropic: number; google: number };
+export type UsagePoint = { start: string; openai: number; anthropic: number; google: number; [vendor: string]: string | number };
 export type NetworkModel = { model: string; vendor: NetVendor; tokens: number; capacity_free_pct: number | null };
 export type NetworkPlan = { platform: string; plan: string; accounts: number };
 export type NetworkCapacity = { model: string; free_pct: number };
@@ -33,19 +33,63 @@ export type NetworkRequest = {
   finished_at: string;
 };
 
-export const VENDORS: NetVendor[] = ["anthropic", "openai", "google"];
-export const VENDOR_NAMES: Record<NetVendor, string> = { anthropic: "Anthropic", openai: "OpenAI", google: "Google" };
+const CORE_VENDORS: NetVendor[] = ["anthropic", "openai"];
+export const VENDORS: NetVendor[] = ["anthropic", "openai", "google", "zhipu"];
+export const VENDOR_NAMES: Record<string, string> = {
+  anthropic: "Anthropic",
+  openai: "OpenAI",
+  google: "Google",
+  zhipu: "Zhipu",
+};
+export const NET_VENDOR_COLORS: Record<string, string> = {
+  anthropic: "#C8F031",
+  openai: "#F2F2EE",
+  google: "#8A8D92",
+  zhipu: "#5E9ED6",
+};
+export const FALLBACK_VENDOR_COLOR = "#6E7278";
 export const RANGE_POINTS: Record<UsageRange, number> = { "24h": 24, "7d": 7, "30d": 30 };
+
+export function vendorName(v: NetVendor): string {
+  return Object.hasOwn(VENDOR_NAMES, v) ? VENDOR_NAMES[v] : v.charAt(0).toUpperCase() + v.slice(1);
+}
+
+export function vendorColor(v: NetVendor): string {
+  return Object.hasOwn(NET_VENDOR_COLORS, v) ? NET_VENDOR_COLORS[v] : FALLBACK_VENDOR_COLOR;
+}
+
+export function usageTokens(point: UsagePoint, v: NetVendor): number {
+  const value = point[v];
+  return typeof value === "number" ? value : 0;
+}
+
+function servesVendor(data: PublicNetwork | null, v: NetVendor): boolean {
+  if (!data) return false;
+  return data.models.some((m) => m.vendor === v) || Object.values(data.usage).some((points) => points.some((p) => usageTokens(p, v) > 0));
+}
 
 /** Whether the network has served Google models in the last 30 days or serves them now. */
 export function servesGoogle(data: PublicNetwork | null): boolean {
-  if (!data) return false;
-  return data.models.some((m) => m.vendor === "google") || Object.values(data.usage).some((points) => points.some((p) => p.google > 0));
+  return servesVendor(data, "google");
 }
 
-/** The vendors to name in filters and legends: Google only once the network serves it, as its supply is not launched yet. */
+/** The vendors to name in filters and legends: core vendors always, plus any other vendor the network currently serves. */
 export function shownVendors(data: PublicNetwork | null): NetVendor[] {
-  return servesGoogle(data) ? VENDORS : VENDORS.filter((v) => v !== "google");
+  if (!data) return [...CORE_VENDORS];
+  const extras = new Set<NetVendor>();
+  for (const m of data.models) {
+    if (!CORE_VENDORS.includes(m.vendor)) extras.add(m.vendor);
+  }
+  for (const points of Object.values(data.usage)) {
+    for (const p of points) {
+      for (const [key, value] of Object.entries(p)) {
+        if (key !== "start" && typeof value === "number" && value > 0 && !CORE_VENDORS.includes(key)) extras.add(key);
+      }
+    }
+  }
+  const known = VENDORS.filter((v) => !CORE_VENDORS.includes(v) && extras.has(v));
+  const unknown = [...extras].filter((v) => !VENDORS.includes(v)).sort();
+  return [...CORE_VENDORS, ...known, ...unknown];
 }
 
 const invalid = (): never => {
@@ -58,8 +102,7 @@ const count = (value: unknown): number =>
 const text = (value: unknown): string => (typeof value === "string" ? value : invalid());
 const time = (value: unknown): string =>
   typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : invalid();
-const vendor = (value: unknown): NetVendor =>
-  value === "openai" || value === "anthropic" || value === "google" ? value : invalid();
+const vendor = (value: unknown): NetVendor => (typeof value === "string" && value.length > 0 ? value : invalid());
 const list = <T>(value: unknown, item: (value: unknown) => T): T[] => (Array.isArray(value) ? value.map(item) : invalid());
 
 export function parsePublicNetwork(value: unknown): PublicNetwork {
@@ -75,10 +118,15 @@ export function parsePublicNetwork(value: unknown): PublicNetwork {
     const points = list(usage[range], (raw) => {
       const p = record(raw);
       // Hive releases before Google supply report no google series.
-      return {
+      const point: UsagePoint = {
         start: time(p.start), openai: count(p.openai), anthropic: count(p.anthropic),
         google: p.google === undefined ? 0 : count(p.google),
       };
+      for (const [key, value] of Object.entries(p)) {
+        if (key === "start" || key === "openai" || key === "anthropic" || key === "google") continue;
+        point[key] = count(value);
+      }
+      return point;
     });
     return points.length === RANGE_POINTS[range] ? points : invalid();
   };
@@ -191,7 +239,7 @@ const PLAN_NAMES: Record<string, string> = {
 
 /** "openai" + "prolite" → "ChatGPT Pro Lite", "google" + "pro" → "Google AI Pro"; Claude Max is not split into 5x and 20x. */
 export function planLabel(platform: string, plan: string, unknown = "plan unknown"): string {
-  const products: Record<string, string> = { openai: "ChatGPT", claude: "Claude", google: "Google AI" };
+  const products: Record<string, string> = { openai: "ChatGPT", claude: "Claude", google: "Google AI", zhipu: "Zhipu" };
   const product = Object.hasOwn(products, platform) ? products[platform] : platform;
   if (!plan) return `${product} (${unknown})`;
   return `${product} ${PLAN_NAMES[plan] ?? plan.charAt(0).toUpperCase() + plan.slice(1)}`;
