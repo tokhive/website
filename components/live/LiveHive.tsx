@@ -6,7 +6,7 @@ import { Chip, Segmented } from "@/components/Chip";
 import { NetworkProvider, useNetwork } from "@/components/network/NetworkProvider";
 import { formatInt } from "@/lib/format";
 import { openingTiles, tokensPerTile } from "@/lib/live-hive";
-import { servesGoogle, type NetVendor } from "@/lib/public-network";
+import { NET_VENDOR_COLORS, servesGoogle, vendorColor, type NetVendor } from "@/lib/public-network";
 import type { Backdrop, HiveScene, Palette } from "./hive-scene";
 
 const BACKDROPS = ["dust", "orbits", "floor", "plain"] as const;
@@ -111,8 +111,7 @@ function LiveHiveView() {
 
   const models = data ? [...data.models].sort((a, b) => b.tokens - a.tokens).slice(0, MODELS_SHOWN) : [];
   const total = data ? data.models.reduce((sum, m) => sum + m.tokens, 0) : 0;
-  const swatch = (vendor: NetVendor) =>
-    palette === "mono" || vendor === "anthropic" ? "bg-volt" : vendor === "google" ? "bg-[#8A8D92]" : "bg-paper";
+  const swatch = (vendor: NetVendor) => (palette === "mono" ? NET_VENDOR_COLORS.anthropic : vendorColor(vendor));
 
   return (
     <section className="live-hive relative h-[calc(100svh-72px)] min-h-[620px] overflow-hidden max-sm:h-[calc(100svh-64px)]">
@@ -149,10 +148,10 @@ function LiveHiveView() {
                     key={m.model}
                     className="grid grid-cols-[11px_minmax(0,1fr)_76px_46px] items-center gap-2.5 font-mono text-[12.5px] text-link-footer max-sm:grid-cols-[11px_minmax(0,1fr)_46px] max-sm:text-xs"
                   >
-                    <i className={`clip-hex h-3 w-[11px] ${swatch(m.vendor)}`} />
+                    <i className="clip-hex h-3 w-[11px]" style={{ background: swatch(m.vendor) }} />
                     <span className="truncate">{m.model}</span>
                     <span className="h-1 overflow-hidden rounded-sm bg-paper/10 max-sm:hidden">
-                      <b className={`block h-full rounded-sm ${swatch(m.vendor)}`} style={{ width: `${share.toFixed(1)}%` }} />
+                      <b className="block h-full rounded-sm" style={{ width: `${share.toFixed(1)}%`, background: swatch(m.vendor) }} />
                     </span>
                     <span className="text-right text-text-2 tabular-nums">{share.toFixed(1)}%</span>
                   </li>

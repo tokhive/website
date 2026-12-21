@@ -9,7 +9,7 @@ import { formatInt } from "@/lib/format";
 import { LINKS } from "@/lib/links";
 import { formatCompactEarnings } from "@/lib/public-earnings";
 import {
-  elapsed, formatDuration, formatTokens, shortMeasurement, VENDOR_NAMES, verifiedShare, type PublicNetwork,
+  elapsed, formatDuration, formatTokens, shortMeasurement, vendorName, verifiedShare, type PublicNetwork,
 } from "@/lib/public-network";
 import { NetworkProvider, useNetwork } from "@/components/network/NetworkProvider";
 import { TokenUsage } from "@/components/network/TokenUsage";
@@ -160,7 +160,7 @@ function LiveNetworkView() {
                 style={{ opacity: i === 0 ? 1 : 1 - i * 0.06 }}
               >
                 <span className="truncate">{f.model}</span>
-                <span className="text-muted">{VENDOR_NAMES[f.vendor]}</span>
+                <span className="text-muted">{vendorName(f.vendor)}</span>
                 <span className="text-right">{formatInt(f.tokens)}</span>
                 <span className="text-right text-volt">{formatDuration(f.duration_ms)}</span>
               </div>

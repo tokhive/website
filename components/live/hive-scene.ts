@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DRAIN_SECONDS } from "@/lib/live-hive";
-import type { NetVendor } from "@/lib/public-network";
+import { vendorColor, type NetVendor } from "@/lib/public-network";
 
 export type Backdrop = "dust" | "orbits" | "floor" | "plain";
 export type Palette = "duo" | "mono";
@@ -20,12 +20,10 @@ export type HiveScene = {
 const PAGE = 0x0a0b0c;
 const VOLT = 0xc8f031;
 const PAPER = 0xf2f2ee;
-const GREY = 0x8a8d92;
 const RADIUS = 9;
 const LIT_SECONDS = 2;
 /** Radians per second the sphere turns by itself. */
 const SPIN = 0.07;
-const VENDORS: NetVendor[] = ["anthropic", "openai", "google"];
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -280,10 +278,19 @@ export function mountHive(
   anchor.add(tilt, dust.points, orbits.group, floor);
   scene.add(anchor);
 
-  const hues: Record<NetVendor, THREE.Color> = {
-    anthropic: new THREE.Color(VOLT), openai: new THREE.Color(PAPER), google: new THREE.Color(GREY),
+  const voltColor = new THREE.Color(VOLT);
+  const hues = new Map<NetVendor, THREE.Color>();
+  const backlog = new Map<NetVendor, number>();
+  let palette: Palette = initial.palette;
+  const hueFor = (vendor: NetVendor): THREE.Color => {
+    if (palette === "mono") return voltColor;
+    let color = hues.get(vendor);
+    if (!color) {
+      color = new THREE.Color(vendorColor(vendor));
+      hues.set(vendor, color);
+    }
+    return color;
   };
-  const backlog: Record<NetVendor, number> = { anthropic: 0, openai: 0, google: 0 };
   // Past this the sphere would be mostly lit; a busier network should raise tokens per tile instead.
   const backlogLimit = ((0.4 * state.n) / LIT_SECONDS) * DRAIN_SECONDS;
   const turn = { on: false, id: -1, x: 0, y: 0, at: 0, yaw: 0, pitch: 0, vyaw: 0, vpitch: 0 };
@@ -296,8 +303,7 @@ export function mountHive(
     floor.visible = name === "floor";
   };
   const setPalette = (name: Palette) => {
-    hues.openai.set(name === "mono" ? VOLT : PAPER);
-    hues.google.set(name === "mono" ? VOLT : GREY);
+    palette = name;
   };
   setBackdrop(initial.backdrop);
   setPalette(initial.palette);
@@ -339,13 +345,15 @@ export function mountHive(
     turn.pitch = clamp(turn.pitch, -1.5, 1.0);
     if (run > 0) {
       // The backlog drains a little every frame, so a burst of traffic swells and fades instead of flashing.
-      for (const vendor of VENDORS) {
-        const lit = Math.min(Math.floor(backlog[vendor]), poisson((backlog[vendor] * run) / DRAIN_SECONDS));
+      for (const [vendor, pending] of backlog) {
+        if (pending <= 0) continue;
+        const lit = Math.min(Math.floor(pending), poisson((pending * run) / DRAIN_SECONDS));
+        const hue = hueFor(vendor);
         for (let i = 0; i < lit; i++) {
           const c = state.free(time);
-          if (c >= 0) state.light(c, hues[vendor], time);
+          if (c >= 0) state.light(c, hue, time);
         }
-        backlog[vendor] -= lit;
+        backlog.set(vendor, pending - lit);
       }
       state.breathe(time);
     }
@@ -402,7 +410,7 @@ export function mountHive(
 
   return {
     add(vendor, count) {
-      if (count > 0) backlog[vendor] = Math.min(backlogLimit, backlog[vendor] + count);
+      if (count > 0) backlog.set(vendor, Math.min(backlogLimit, (backlog.get(vendor) ?? 0) + count));
     },
     setBackdrop,
     setPalette,
