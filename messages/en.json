@@ -1,24 +1,24 @@
 {
   "Metadata": {
     "site": {
-      "title": "TokHive · Official Claude & GPT API for Less",
-      "description": "Official Claude and GPT APIs below list price, TEE-verified. Works with Claude Code, Codex and the OpenAI and Anthropic SDKs. Earn from idle AI subscriptions."
+      "title": "TokHive · Official Claude, GPT, Gemini & GLM APIs for Less",
+      "description": "Official Claude, GPT, Gemini and GLM APIs below list price, TEE-verified. Works with Claude Code, Codex, Antigravity CLI and official SDKs. Earn from idle AI subscriptions."
     },
     "models": {
-      "title": "Claude & GPT API Pricing",
-      "description": "Compare official Claude and GPT API prices per million tokens with the lowest TokHive prices for input, output and cached tokens."
+      "title": "Claude, GPT, Gemini & GLM API Pricing",
+      "description": "Compare official Claude, GPT, Gemini and GLM API prices per million tokens with the lowest TokHive prices for input, output, image output and cached tokens."
     },
     "network": {
       "title": "Live Network Stats",
-      "description": "Live TokHive network: providers online, token usage and TEE attestations for Claude and GPT API requests."
+      "description": "Live TokHive network: providers online, token usage and TEE attestations for official AI API requests."
     },
     "live": {
       "title": "Live Hive",
-      "description": "Watch TokHive token usage live: a honeycomb sphere lights a tile for every batch of Claude and GPT tokens generated on the network."
+      "description": "Watch TokHive token usage live: a honeycomb sphere lights a tile for every batch of tokens generated on the network."
     },
     "providers": {
-      "title": "Earn from Idle ChatGPT & Claude Subscriptions",
-      "description": "Share unused ChatGPT and Claude subscription quota and earn per request, settled in real time. Withdraw in Web3 stablecoins with a $10 minimum."
+      "title": "Earn from Idle ChatGPT, Claude & Google Subscriptions",
+      "description": "Share unused ChatGPT, Claude and Google subscription quota or official API keys and earn per request, settled in real time. Withdraw in Web3 stablecoins with a $10 minimum."
     },
     "bee": {
       "title": "Bee Desktop App for Mac",
@@ -26,7 +26,7 @@
     },
     "security": {
       "title": "Security & TEE Verification",
-      "description": "How TokHive protects Claude and GPT API requests: an AMD SEV-SNP confidential VM, credential isolation, signed receipts and an open-source verifier."
+      "description": "How TokHive protects AI API requests: an AMD SEV-SNP confidential VM, credential isolation, signed receipts and an open-source verifier."
     }
   },
   "Common": {
@@ -88,14 +88,14 @@
   },
   "Home": {
     "hero": {
-      "heading": "TokHive: official Claude and GPT APIs below list price, and earnings from idle AI subscriptions",
+      "heading": "TokHive: official Claude, GPT, Gemini and GLM APIs below list price, and earnings from idle AI subscriptions",
       "providersEyebrow": "PROVIDERS",
       "earn": "Earn.",
-      "providersLead": "Monetize the idle tokens in your Claude or ChatGPT subscription.",
+      "providersLead": "Monetize the idle tokens in your Claude, ChatGPT or Google subscription.",
       "shareQuota": "Share your quota →",
       "buildersEyebrow": "BUILDERS",
       "save": "Save.",
-      "buildersLead": "Access official AI for less: Claude and GPT from the vendors, TEE-verified."
+      "buildersLead": "Access official AI for less: Claude, GPT, Gemini and GLM from the vendors, TEE-verified."
     },
     "paidOut": {
       "title": "Settled provider earnings",
@@ -493,7 +493,7 @@
     }
   },
   "Live": {
-    "heading": "Live hive: Claude and GPT tokens generated on TokHive",
+    "heading": "Live hive: tokens generated on TokHive",
     "eyebrow": "Tokens · last 24 hours",
     "rate": "About {count} tokens a second on average",
     "unavailable": "Network data unavailable",
@@ -526,7 +526,7 @@
       "eyebrow": "For providers",
       "titleLine1": "Your plan resets.",
       "titleLine2": "Your earnings don't.",
-      "lead": "Share unused quota from your Claude or ChatGPT subscription and earn as each successful request settles in real time. You can stop sharing at any time.",
+      "lead": "Share unused quota from your Claude, ChatGPT or Google subscription—or official API keys—and earn as each successful request settles in real time. You can stop sharing at any time.",
       "connect": "Connect a plan →",
       "how": "How it works"
     },
@@ -556,7 +556,7 @@
         "signIn": {
           "title": "Sign in locally",
           "description": "Sign in to your subscription account on your computer. Bee encrypts your credentials with the TEE public key before uploading them. Only the TEE can decrypt them; nobody at TokHive can see your credentials in plaintext.",
-          "meta": "Claude · ChatGPT"
+          "meta": "Claude · ChatGPT · Google · API keys"
         },
         "share": {
           "title": "Start sharing with Bee",
