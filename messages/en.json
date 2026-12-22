@@ -238,11 +238,11 @@
         },
         "roles": {
           "question": "What are Bee and Hive? Do I need to install Bee just to call the API?",
-          "answer": "Hive is TokHive's marketplace service. It checks your API key, routes each request to a provider, meters usage and settles payments. Bee is the provider client: people with a ChatGPT or Claude subscription run it on their own computer, as the Bee app on a Mac or from the command line on macOS or Linux, to share their quota. You don't need Bee to call the API. Create an account and an API key in the Console, then change your tool's base URL and API key."
+          "answer": "Hive is TokHive's marketplace service. It checks your API key, routes each request to a provider, meters usage and settles payments. Bee is the provider client: people with a ChatGPT, Claude or Google subscription run it on their own computer, as the Bee app on a Mac or from the command line on macOS, Linux or Windows, to share their quota. You don't need Bee to call the API. Create an account and an API key in the Console, then change your tool's base URL and API key."
         },
         "payment": {
           "question": "Do I need to add funds before my first API call? Which payment methods are supported?",
-          "answer": "Yes. A new account starts with a balance of 0, and API requests are refused until you add funds. Deposit USDT or USDC on Ethereum, or USDT0 on Conflux eSpace; card and bank payments aren't supported yet. Deposits are credited 1:1 in US dollars after the network's confirmations. TokHive charges no deposit fee and sets no minimum; you pay only the network's gas."
+          "answer": "Yes. A new account starts with a balance of 0, and API requests are refused until you add funds. Deposit a stablecoin (USDT or USDC on Ethereum, or USDT0 on Conflux eSpace) or CFX on Conflux eSpace; card and bank payments aren't supported yet. Stablecoin deposits are credited 1:1 in US dollars with no minimum, and CFX is converted at its US-dollar price at the deposit block's time. TokHive charges no deposit fee; you pay only the network's gas."
         },
         "costs": {
           "question": "Where can I see what each call actually cost?",
@@ -254,7 +254,7 @@
         },
         "withdraw": {
           "question": "Can I withdraw my balance at any time? Which of my deposits, provider earnings and credits can be withdrawn, and in what currency?",
-          "answer": "Deposits can be withdrawn, and so can provider earnings once you transfer them to your balance; the transfer is one-way. Credits granted by TokHive can only be spent on requests. Withdrawals are paid as USDT0 on Conflux eSpace, whichever network you deposited on, with a $10 minimum and a network fee based on the actual on-chain cost. You can withdraw whenever no requests are running. Each withdrawal needs an authenticator code, a new address can be used 24 hours after you add it, and withdrawals over $1,000 or beyond the daily automatic limit are reviewed by hand."
+          "answer": "Stablecoin deposits can be withdrawn (less any part locked by a promotion or referral), and so can provider earnings once you transfer them to your balance; the transfer is one-way. CFX deposits and locked deposits can pay for any model but cannot be withdrawn. Credits granted by TokHive can only be spent on requests. Withdrawals are paid as USDT0 on Conflux eSpace, whichever network you deposited on, with a $10 minimum and a network fee based on the actual on-chain cost. You can withdraw whenever no requests are running. Each withdrawal needs an authenticator code, a new address can be used 24 hours after you add it, and withdrawals over $1,000 or beyond the daily automatic limit are reviewed by hand."
         },
         "supply": {
           "question": "Which subscriptions and devices can share quota? Does my computer need to stay on and online while sharing?",
@@ -501,6 +501,8 @@
     "key": "Each lit tile is {tokens} tokens from requests that just finished.",
     "keyDuo": "Green is Claude, white is GPT.",
     "keyDuoGoogle": "Green is Claude, white is GPT, grey is Gemini.",
+    "keyDuoZhipu": "Green is Claude, white is GPT, blue is GLM.",
+    "keyDuoGoogleZhipu": "Green is Claude, white is GPT, grey is Gemini, blue is GLM.",
     "drag": "Drag to turn the hive.",
     "canvas": "A sphere of dark hexagonal tiles. A tile lights up for two seconds each time a batch of tokens is generated.",
     "noWebgl": "This browser has WebGL turned off, so the hive cannot be drawn. The figures on this page still update.",
@@ -558,7 +560,7 @@
         },
         "share": {
           "title": "Start sharing with Bee",
-          "description": "Run the Bee app on your Mac, or Bee from the command line on macOS or Linux, and keep it connected to share your subscription quota. You can start or stop sharing at any time.",
+          "description": "Run the Bee app on your Mac, or Bee from the command line on macOS, Linux or Windows, and keep it connected to share your subscription quota. You can start or stop sharing at any time.",
           "meta": "Mac app or CLI · stop anytime"
         },
         "earn": {
@@ -695,12 +697,12 @@
           "answer": "Yes. When an OpenAI account has used up its subscription window but still has paid credits, Hive keeps sending it requests and OpenAI charges those credits. It stops when the credits run out or reach your overage limit. Pause sharing if you do not want your credits used. Claude accounts are not affected."
         },
         "apiKey": {
-          "question": "Can I also share an OpenAI API key?",
-          "answer": "Yes. Bee can offer an OpenAI Platform API key as fallback supply when subscription accounts are busy. The key is encrypted for the TEE like your subscription credentials. OpenAI bills you for that usage, while you earn your usual quote less the platform commission, which can be less than OpenAI charges you, especially for cache writes and long-context requests that OpenAI prices higher. You set the key's concurrency and can pause it in the Console."
+          "question": "Can I also share official API keys?",
+          "answer": "Yes. Bee can supply official API keys for OpenAI, Claude, Gemini, Vertex AI and Zhipu (pay-as-you-go or Coding Plan) beside or instead of subscriptions. Each key is sealed to the TEE like your subscription credentials. The vendor bills you for that usage (or deducts your Coding Plan quota), while you earn your usual quote less the platform commission, which can be less than the vendor charges you, especially for cache writes and long-context requests. You manage keys with bee api-key, in the Bee app (OpenAI and Zhipu) or in the Console."
         },
         "registered": {
           "question": "Someone has already registered my subscription account. What can I do?",
-          "answer": "Each subscription account can be shared by only one TokHive account, on a first-come basis. If yours was registered by someone else, contact hello@tokhive.ai. Once we have verified that you control the account, we can release it so you can register it."
+          "answer": "Each subscription account can be shared by only one TokHive account, on a first-come basis. Bee and the Console show who holds it (masked email, registration time and whether their Bee is online). If it is on another of your own accounts, release it with bee remove-account or from the Devices page in the Console while that Bee is offline. If someone else registered it, contact hello@tokhive.ai: once we verify you control the account, we can release it for you."
         },
         "computer": {
           "question": "Do I need to keep my computer on?",
@@ -749,7 +751,7 @@
         "description": "Add a ChatGPT, Claude or Google subscription by signing in in your browser, with no official client installed. If Codex or Claude Code is already signed in on this computer, Bee can share that sign-in instead.",
         "points": {
           "one": "ChatGPT, Claude and Google subscriptions, one account each",
-          "two": "OpenAI API keys as fallback supply, as many as you like",
+          "two": "OpenAI (up to 16 per Bee) and Zhipu official API keys",
           "three": "Your sign-in is sealed to the TEE before it leaves your computer"
         },
         "shot": "The add account dialog: choose OpenAI, Claude or Google for a subscription, or an API key"
@@ -824,8 +826,8 @@
         "cli": {
           "label": "COMMAND LINE",
           "title": "Bee CLI",
-          "description": "For Linux, servers and machines you reach over SSH. Run it as a service and control it with bee commands.",
-          "meta": "macOS · Linux · amd64 / arm64"
+          "description": "For Linux, Windows, servers and machines you reach over SSH. Run it as a service and control it with bee commands.",
+          "meta": "macOS · Linux · Windows · amd64 / arm64"
         }
       }
     },
@@ -860,7 +862,7 @@
         },
         "windows": {
           "question": "Is there a Windows version?",
-          "answer": "It is on the way. Until it is released, Bee runs on macOS, as this app or from the command line, and on Linux from the command line."
+          "answer": "The Windows command-line client (Bee CLI) is available now on GitHub Releases for amd64 and arm64. A Windows desktop app is on the way; today the desktop app runs on macOS 12 or later."
         },
         "cli": {
           "question": "I already run Bee from the command line. Can I use the app?",

@@ -17,7 +17,7 @@ export type PublicModelPrice = {
 };
 
 /** The APIs Hive serves a model through; a model on any other is left out of the list. */
-export const PROTOCOLS = ["responses", "messages", "gemini"] as const;
+export const PROTOCOLS = ["responses", "messages", "gemini", "compat"] as const;
 export type Protocol = typeof PROTOCOLS[number];
 
 /** How a model bills its prompt cache; a model with any other mode is left out of the list. */
@@ -189,9 +189,9 @@ export function offeredFirst(a: Pick<PublicModelPrice, "minimum_prices">, b: Pic
   return Number(a.minimum_prices === null) - Number(b.minimum_prices === null);
 }
 
-const PLATFORM_ORDER = ["openai", "anthropic", "google"];
+const PLATFORM_ORDER = ["openai", "anthropic", "google", "zhipu"];
 
-/** Sorts OpenAI models, then Anthropic's, then Google's, and any other platform after them; keeps the order otherwise. */
+/** Sorts OpenAI models, then Anthropic's, then Google's, then Zhipu's, and any other platform after them; keeps the order otherwise. */
 export function platformOrder(a: Pick<PublicModelPrice, "platform">, b: Pick<PublicModelPrice, "platform">): number {
   const rank = (platform: string) => (PLATFORM_ORDER.includes(platform) ? PLATFORM_ORDER.indexOf(platform) : PLATFORM_ORDER.length);
   return rank(a.platform) - rank(b.platform);
@@ -278,16 +278,16 @@ export function formatKnowledgeCutoff(value: string, locale: string): string {
 }
 
 export function platformColor(platform: string): string {
-  return platform === "anthropic" ? "#C8F031" : platform === "openai" ? "#F2F2EE" : "#8A8D92";
+  return platform === "anthropic" ? "#C8F031" : platform === "openai" ? "#F2F2EE" : platform === "zhipu" ? "#5E9ED6" : "#8A8D92";
 }
 
 export function modelPlatformLabel(platform: string): string {
-  const labels: Record<string, string> = { anthropic: "Anthropic", openai: "OpenAI", google: "Google" };
+  const labels: Record<string, string> = { anthropic: "Anthropic", openai: "OpenAI", google: "Google", zhipu: "Zhipu" };
   return Object.hasOwn(labels, platform) ? labels[platform] : platform;
 }
 
 /** A request to try `model` through the API Hive serves it on, as the docs show it. */
-export function quickStartCurl(model: Pick<PublicModelPrice, "id" | "protocol">): string {
+export function quickStartCurl(model: Pick<PublicModelPrice, "id" | "protocol"> & Partial<Pick<PublicModelPrice, "kind">>): string {
   switch (model.protocol) {
     case "messages":
       return [
@@ -297,16 +297,36 @@ export function quickStartCurl(model: Pick<PublicModelPrice, "id" | "protocol">)
         `  -d '{"model":"${model.id}","max_tokens":1024,"messages":[…]}'`,
       ].join("\n");
     case "gemini":
+      if (model.kind === "image") {
+        return [
+          `curl https://api.tokhive.ai/gemini/v1beta/models/${model.id}:generateContent \\`,
+          '  -H "x-goog-api-key: $HIVE_API_KEY" \\',
+          `  -d '{"contents":[…],"generationConfig":{"responseModalities":["TEXT","IMAGE"]}}'`,
+        ].join("\n");
+      }
       return [
         `curl https://api.tokhive.ai/gemini/v1beta/models/${model.id}:generateContent \\`,
         '  -H "x-goog-api-key: $HIVE_API_KEY" \\',
         `  -d '{"contents":[…]}'`,
       ].join("\n");
     case "responses":
+      if (model.kind === "image") {
+        return [
+          "curl https://api.tokhive.ai/v1/images/generations \\",
+          '  -H "Authorization: Bearer $HIVE_API_KEY" \\',
+          `  -d '{"model":"${model.id}","prompt":"…"}'`,
+        ].join("\n");
+      }
       return [
         "curl https://api.tokhive.ai/v1/chat/completions \\",
         '  -H "Authorization: Bearer $HIVE_API_KEY" \\',
         `  -d '{"model":"${model.id}","messages":[…]}'`,
+      ].join("\n");
+    case "compat":
+      return [
+        "curl https://api.tokhive.ai/v1/responses \\",
+        '  -H "Authorization: Bearer $HIVE_API_KEY" \\',
+        `  -d '{"model":"${model.id}","input":[…]}'`,
       ].join("\n");
   }
 }

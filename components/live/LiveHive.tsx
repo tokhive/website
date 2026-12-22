@@ -6,7 +6,7 @@ import { Chip, Segmented } from "@/components/Chip";
 import { NetworkProvider, useNetwork } from "@/components/network/NetworkProvider";
 import { formatInt } from "@/lib/format";
 import { openingTiles, tokensPerTile } from "@/lib/live-hive";
-import { NET_VENDOR_COLORS, servesGoogle, vendorColor, type NetVendor } from "@/lib/public-network";
+import { NET_VENDOR_COLORS, servesGoogle, servesVendor, vendorColor, type NetVendor } from "@/lib/public-network";
 import type { Backdrop, HiveScene, Palette } from "./hive-scene";
 
 const BACKDROPS = ["dust", "orbits", "floor", "plain"] as const;
@@ -161,7 +161,11 @@ function LiveHiveView() {
           )}
           {perTile !== null && (
             <p className="mt-5 text-xs leading-[1.65] text-muted max-sm:hidden">
-              {palette === "duo" && `${t(servesGoogle(data) ? "keyDuoGoogle" : "keyDuo")} `}
+              {palette === "duo" && `${t(
+                servesGoogle(data)
+                  ? (servesVendor(data, "zhipu") ? "keyDuoGoogleZhipu" : "keyDuoGoogle")
+                  : (servesVendor(data, "zhipu") ? "keyDuoZhipu" : "keyDuo"),
+              )} `}
               {t("key", { tokens: formatInt(perTile) })} {t("drag")}
             </p>
           )}

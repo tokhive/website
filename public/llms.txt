@@ -1,13 +1,14 @@
 # TokHive
 
-> TokHive sells access to official Claude and GPT models below the vendors' list prices. Requests are relayed from inside an AMD SEV-SNP confidential VM that connects only to the official vendor endpoints, and each response comes with a signed attestation receipt that anyone can check with the open-source verifier. The supply comes from people who share unused quota from their Claude and ChatGPT subscriptions and earn for each request served.
+> TokHive sells access to official Claude, GPT, Gemini and Zhipu GLM models (including image generation models) below the vendors' list prices. Requests are relayed from inside an AMD SEV-SNP confidential VM that connects only to the official vendor endpoints, and each response comes with a signed attestation receipt that anyone can check with the open-source verifier. The supply comes from people who share unused quota from their Claude, ChatGPT and Google subscriptions, as well as official API keys, and earn for each request served.
 
-TokHive works with tools and SDKs that speak the OpenAI Responses or Chat Completions API or the Anthropic Messages API, such as Claude Code, Codex, OpenCode, Cursor and the official SDKs: change the base URL and the API key.
+TokHive works with tools and SDKs that speak the OpenAI Responses, Chat Completions or Images API, the Anthropic Messages API, or Google's native Gemini API, such as Claude Code, Codex, Antigravity CLI, OpenCode, Cursor and the official SDKs: change the base URL and the API key.
 
 - OpenAI-compatible base URL: `https://api.tokhive.ai/v1`
 - Anthropic-compatible base URL: `https://api.tokhive.ai/anthropic`
+- Gemini-compatible base URL: `https://api.tokhive.ai/gemini`
 - Create an account and an API key: https://console.tokhive.ai/register
-- Buyers pay per token from a balance topped up with stablecoins; there is no subscription.
+- Buyers pay per token from a balance topped up with stablecoins (USDT/USDC on Ethereum, USDT0 on Conflux eSpace) or CFX on Conflux eSpace; there is no subscription.
 
 ## Models and prices
 

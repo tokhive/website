@@ -240,7 +240,39 @@ test("quick start calls each model through the API Hive serves it on", () => {
   const gemini = quickStartCurl({ id: "gemini-3.8-flash", protocol: "gemini" });
   assert.match(gemini, /^curl https:\/\/api\.tokhive\.ai\/gemini\/v1beta\/models\/gemini-3\.8-flash:generateContent /);
   assert.match(gemini, /x-goog-api-key: \$HIVE_API_KEY/);
+  const geminiImage = quickStartCurl({ id: "gemini-nano-banana-3", protocol: "gemini", kind: "image" });
+  assert.match(geminiImage, /^curl https:\/\/api\.tokhive\.ai\/gemini\/v1beta\/models\/gemini-nano-banana-3:generateContent /);
+  assert.match(geminiImage, /"responseModalities":\["TEXT","IMAGE"\]/);
   const responses = quickStartCurl({ id: "o3", protocol: "responses" });
   assert.match(responses, /^curl https:\/\/api\.tokhive\.ai\/v1\/chat\/completions /);
   assert.match(responses, /"model":"o3"/);
+  const openaiImage = quickStartCurl({ id: "gpt-image-2-codex", protocol: "responses", kind: "image" });
+  assert.match(openaiImage, /^curl https:\/\/api\.tokhive\.ai\/v1\/images\/generations /);
+  assert.match(openaiImage, /"model":"gpt-image-2-codex","prompt":/);
+  const compat = quickStartCurl({ id: "glm-5.4", protocol: "compat" });
+  assert.match(compat, /^curl https:\/\/api\.tokhive\.ai\/v1\/responses /);
+  assert.match(compat, /"model":"glm-5\.4","input":/);
+});
+
+test("zhipu compat models are parsed and labeled", () => {
+  const body = structuredClone(fixture);
+  body.models.push({
+    id: "glm-5.4",
+    name: "GLM-5.4",
+    platform: "zhipu",
+    protocol: "compat",
+    kind: "text",
+    cache_mode: "read",
+    context_window: 200000,
+    knowledge_cutoff: null,
+    capabilities: ["coding"],
+    official_input_price: "0.6",
+    minimum_input_price: "0.3",
+    official_prices: { input: "0.6", output: "2.2", cache_read: "0.1" },
+    minimum_prices: { input: "0.3", output: "1.1", cache_read: "0.05" },
+  });
+  const parsed = parseModelPrices(body).models.find((m) => m.id === "glm-5.4");
+  assert.ok(parsed);
+  assert.equal(parsed.protocol, "compat");
+  assert.equal(modelPlatformLabel(parsed.platform), "Zhipu");
 });

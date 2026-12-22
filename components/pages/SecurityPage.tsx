@@ -110,6 +110,8 @@ export function SecurityPage() {
                   api.openai.com
                   <br />
                   googleapis.com
+                  <br />
+                  open.bigmodel.cn
                 </p>
               </div>
             </div>
