@@ -1,24 +1,24 @@
 {
   "Metadata": {
     "site": {
-      "title": "TokHive · 官方 Claude 与 GPT API，更低价格",
-      "description": "以低于官方标价的价格使用正版 Claude 和 GPT API，每次调用经 TEE 验证；支持 Claude Code、Codex 及 OpenAI、Anthropic SDK。闲置的 AI 订阅额度也能变成收益。"
+      "title": "TokHive · 官方 Claude、GPT、Gemini 与 GLM API，更低价格",
+      "description": "以低于官方标价的价格使用正版 Claude、GPT、Gemini 和 GLM API，每次调用经 TEE 验证；支持 Claude Code、Codex、Antigravity CLI 及官方 SDK。闲置的 AI 订阅额度也能变成收益。"
     },
     "models": {
-      "title": "Claude 与 GPT API 价格",
-      "description": "对比 Claude、GPT 官方 API 每百万 Token 价格与 TokHive 最低价，涵盖输入、输出和缓存 Token。"
+      "title": "Claude、GPT、Gemini 与 GLM API 价格",
+      "description": "对比 Claude、GPT、Gemini 和 GLM 官方 API 每百万 Token 价格与 TokHive 最低价，涵盖输入、输出、图像输出和缓存 Token。"
     },
     "network": {
       "title": "实时网络数据",
-      "description": "TokHive 实时网络：在线贡献者、Token 用量，以及 Claude 和 GPT API 请求的 TEE 证明。"
+      "description": "TokHive 实时网络：在线贡献者、Token 用量，以及官方 AI API 请求的 TEE 证明。"
     },
     "live": {
       "title": "实时蜂巢",
-      "description": "实时观看 TokHive 的 Token 用量：网络上每生成一批 Claude 或 GPT token，蜂巢球上就亮起一格。"
+      "description": "实时观看 TokHive 的 Token 用量：网络上每生成一批 Token，蜂巢球上就亮起一格。"
     },
     "providers": {
-      "title": "闲置 ChatGPT 与 Claude 订阅变现",
-      "description": "分享 ChatGPT、Claude 订阅中用不完的额度，按请求赚取收益并实时结算。可从钱包以 Web3 稳定币提现，最低 $10。"
+      "title": "闲置 ChatGPT、Claude 与 Google 订阅变现",
+      "description": "分享 ChatGPT、Claude 和 Google 订阅中用不完的额度或官方 API Key，按请求赚取收益并实时结算。可从钱包以 Web3 稳定币提现，最低 $10。"
     },
     "bee": {
       "title": "Bee 桌面 App（Mac 版）",
@@ -26,7 +26,7 @@
     },
     "security": {
       "title": "安全与 TEE 验证",
-      "description": "TokHive 如何保护 Claude 与 GPT API 请求：AMD SEV-SNP 机密虚拟机、凭证隔离、签名回执和开源验证工具。"
+      "description": "TokHive 如何保护 AI API 请求：AMD SEV-SNP 机密虚拟机、凭证隔离、签名回执和开源验证工具。"
     }
   },
   "Common": {
@@ -88,14 +88,14 @@
   },
   "Home": {
     "hero": {
-      "heading": "TokHive：低于官方价格的正版 Claude 与 GPT API，闲置 AI 订阅也能赚钱",
+      "heading": "TokHive：低于官方价格的正版 Claude、GPT、Gemini 与 GLM API，闲置 AI 订阅也能赚钱",
       "providersEyebrow": "贡献者",
       "earn": "赚钱。",
-      "providersLead": "把 Claude 或 ChatGPT 订阅里闲置的额度变成收益。",
+      "providersLead": "把 Claude、ChatGPT 或 Google 订阅里闲置的额度变成收益。",
       "shareQuota": "共享你的额度 →",
       "buildersEyebrow": "开发者",
       "save": "省钱。",
-      "buildersLead": "以更低的价格使用官方 AI：Claude 与 GPT 均来自官方，经 TEE 验证。"
+      "buildersLead": "以更低的价格使用官方 AI：Claude、GPT、Gemini 与 GLM 均来自官方，经 TEE 验证。"
     },
     "paidOut": {
       "title": "已结算的贡献者收益",
@@ -238,11 +238,11 @@
         },
         "roles": {
           "question": "Bee 和 Hive 分别是什么？如果我只想调用 API，也需要安装 Bee 吗？",
-          "answer": "Hive 是 TokHive 的中心服务，负责验证 API Key、把请求分配给贡献者、计量用量并结算费用。Bee 是贡献者客户端，有 ChatGPT 或 Claude 订阅的人在自己的电脑上运行它（Mac 上可用 Bee App，macOS 和 Linux 上可用命令行版），共享订阅额度。只调用 API 不需要安装 Bee：在控制台注册账号并创建 API Key，然后在你的工具里更换 Base URL 和 API Key 即可。"
+          "answer": "Hive 是 TokHive 的中心服务，负责验证 API Key、把请求分配给贡献者、计量用量并结算费用。Bee 是贡献者客户端，有 ChatGPT、Claude 或 Google 订阅的人在自己的电脑上运行它（Mac 上可用 Bee App，macOS、Linux 和 Windows 上可用命令行版），共享订阅额度。只调用 API 不需要安装 Bee：在控制台注册账号并创建 API Key，然后在你的工具里更换 Base URL 和 API Key 即可。"
         },
         "payment": {
           "question": "第一次调用 API 需要先充值吗？支持哪些付款方式？",
-          "answer": "需要。新账号余额为 0，充值之前 API 请求会被拒绝。充值方式为稳定币：以太坊上的 USDT 或 USDC，或者 Conflux eSpace 上的 USDT0，暂不支持银行卡和银行转账。充值经网络确认后按 1:1 计入美元余额。TokHive 不收充值手续费，也不设最低金额，你只需支付链上 Gas。"
+          "answer": "需要。新账号余额为 0，充值之前 API 请求会被拒绝。支持稳定币（以太坊上的 USDT 或 USDC、Conflux eSpace 上的 USDT0）以及 Conflux eSpace 上的 CFX，暂不支持银行卡和银行转账。稳定币经网络确认后按 1:1 计入美元余额且不设最低金额，CFX 按区块时间市价折算为美元入账。TokHive 不收充值手续费，你只需支付链上 Gas。"
         },
         "costs": {
           "question": "在哪里可以查看每次调用的实际费用？",
@@ -254,7 +254,7 @@
         },
         "withdraw": {
           "question": "余额可以随时提现吗？充值余额、贡献收益和赠送额度哪些可以提现？提现以什么币种到账？",
-          "answer": "充值的钱可以提现；贡献收益需要先划转到余额，划转后也可以提现，划转不能撤回。TokHive 赠送的额度只能用于调用，不能提现。提现统一以 Conflux eSpace 上的 USDT0 到账，与你在哪个网络充值无关；最低 $10，并按实际链上成本扣除网络手续费。只要没有正在执行的请求就可以提现。每次提现都要输入验证器动态码，新添加的收款地址 24 小时后才能使用，超过 $1,000 或超出每日自动审批额度的提现需人工审核。"
+          "answer": "稳定币充值可以提现（扣除因活动或邀请锁定的部分）；贡献收益需要先划转到余额，划转后也可以提现，划转不能撤回。CFX 充值和锁定余额可用于调用任何模型，但不能提现；TokHive 赠送的额度只能用于调用，不能提现。提现统一以 Conflux eSpace 上的 USDT0 到账，与你在哪个网络充值无关；最低 $10，并按实际链上成本扣除网络手续费。只要没有正在执行的请求就可以提现。每次提现都要输入验证器动态码，新添加的收款地址 24 小时后才能使用，超过 $1,000 或超出每日自动审批额度的提现需人工审核。"
         },
         "supply": {
           "question": "哪些订阅和设备可以共享额度？共享期间需要一直开机联网吗？",
@@ -493,7 +493,7 @@
     }
   },
   "Live": {
-    "heading": "实时蜂巢：TokHive 上生成的 Claude 与 GPT Token",
+    "heading": "实时蜂巢：TokHive 上生成的 Token",
     "eyebrow": "近 24 小时 Token",
     "rate": "平均每秒约 {count} 个 token",
     "unavailable": "网络数据不可用",
@@ -501,6 +501,8 @@
     "key": "每亮一格，代表刚完成的请求里的 {tokens} 个 token。",
     "keyDuo": "绿色是 Claude，白色是 GPT。",
     "keyDuoGoogle": "绿色是 Claude，白色是 GPT，灰色是 Gemini。",
+    "keyDuoZhipu": "绿色是 Claude，白色是 GPT，蓝色是 GLM。",
+    "keyDuoGoogleZhipu": "绿色是 Claude，白色是 GPT，灰色是 Gemini，蓝色是 GLM。",
     "drag": "按住拖动可以转动蜂巢。",
     "canvas": "一个由深色六边形瓦片组成的球体。每生成一批 token，就有一片瓦片亮起两秒。",
     "noWebgl": "这个浏览器没有开启 WebGL，无法绘制蜂巢。本页的数字仍会更新。",
@@ -524,7 +526,7 @@
       "eyebrow": "致贡献者",
       "titleLine1": "额度会重置，",
       "titleLine2": "收益不会。",
-      "lead": "共享 Claude 或 ChatGPT 订阅中未用完的额度，每个成功的请求实时结算，收益即时到账。你可以随时停止共享。",
+      "lead": "共享 Claude、ChatGPT 或 Google 订阅中未用完的额度，或共享官方 API Key，每个成功的请求实时结算，收益即时到账。你可以随时停止共享。",
       "connect": "接入订阅 →",
       "how": "了解流程"
     },
@@ -554,11 +556,11 @@
         "signIn": {
           "title": "在本地登录",
           "description": "在自己的电脑上登录订阅账号。Bee 会先用 TEE 公钥加密你的凭证，再上传。只有 TEE 能解密，TokHive 的任何人都看不到凭证明文。",
-          "meta": "Claude · ChatGPT"
+          "meta": "Claude · ChatGPT · Google · 官方 API Key"
         },
         "share": {
           "title": "用 Bee 开始共享",
-          "description": "在 Mac 上运行 Bee App，或在 macOS、Linux 上用命令行运行 Bee，保持联网即可共享你的订阅额度。随时可以开始或停止共享。",
+          "description": "在 Mac 上运行 Bee App，或在 macOS、Linux、Windows 上用命令行运行 Bee，保持联网即可共享你的订阅额度。随时可以开始或停止共享。",
           "meta": "Mac App 或命令行 · 随时可停"
         },
         "earn": {
@@ -695,12 +697,12 @@
           "answer": "会。当 OpenAI 账号用完订阅时间窗口内的额度但仍有付费点数时，Hive 会继续向它派发请求，OpenAI 会扣除这些点数，直到点数用完或达到你的超额上限为止。如果不希望使用点数，请暂停共享。Claude 账号不受影响。"
         },
         "apiKey": {
-          "question": "我还能共享 OpenAI API Key 吗？",
-          "answer": "可以。订阅账号繁忙时，Bee 可以把 OpenAI Platform API Key 作为兜底供给。这个 Key 和订阅凭证一样会为 TEE 加密。OpenAI 会向你收取这部分用量的费用，而你按常规报价扣除平台佣金后获得收益，收益可能低于 OpenAI 的收费，尤其是 OpenAI 定价更高的缓存写入和长上下文请求。你可以在控制台设置该 Key 的并发数，也可以暂停它。"
+          "question": "我还能共享官方 API Key 吗？",
+          "answer": "可以。除订阅外，Bee 还可以共享 OpenAI、Claude、Gemini、Vertex AI 和智谱（按量或 Coding Plan）的官方 API Key。Key 和订阅凭证一样会为 TEE 加密。厂商会向你收取这部分用量的费用（或扣除 Coding Plan 额度），而你按常规报价扣除平台佣金后获得收益，收益可能低于厂商收费，尤其是缓存写入和长上下文请求。你可以通过 bee api-key、Bee App（支持 OpenAI 和智谱）或控制台管理这些 Key。"
         },
         "registered": {
           "question": "我的订阅账号已经被别人注册了，怎么办？",
-          "answer": "每个订阅账号只能由一个 TokHive 账号共享，先到先得。如果你的账号被他人注册，请联系 hello@tokhive.ai。确认你控制该账号后，我们可以将其释放，以便你重新注册。"
+          "answer": "每个订阅账号只能由一个 TokHive 账号共享，先到先得。Bee 和控制台会显示当前持有者信息（脱敏邮箱、注册时间及对方 Bee 是否在线）。如果注册在你自己的另一个账号下，可用 bee remove-account 或在对方 Bee 离线时到控制台“设备”页自助释放；如果是被他人注册，请联系 hello@tokhive.ai，确认你控制该账号后我们会为你释放。"
         },
         "computer": {
           "question": "电脑需要一直开着吗？",
@@ -749,7 +751,7 @@
         "description": "在浏览器里登录，就能添加 ChatGPT、Claude 或 Google 订阅，不需要安装官方客户端。如果这台电脑上的 Codex 或 Claude Code 已经登录，Bee 也可以直接共享那个登录。",
         "points": {
           "one": "支持 ChatGPT、Claude、Google 订阅，每家一个账号",
-          "two": "OpenAI API Key 可作为兜底供给，数量不限",
+          "two": "支持 OpenAI（每台 Bee 最多 16 把）和智谱官方 API Key",
           "three": "登录凭证离开电脑前就已为 TEE 加密"
         },
         "shot": "添加账号对话框：订阅可选 OpenAI、Claude 或 Google，也可以添加 API Key"
@@ -824,8 +826,8 @@
         "cli": {
           "label": "命令行",
           "title": "Bee CLI",
-          "description": "适合 Linux、服务器和通过 SSH 登录的机器。作为服务运行，用 bee 命令控制。",
-          "meta": "macOS · Linux · amd64 / arm64"
+          "description": "适合 Linux、Windows、服务器和通过 SSH 登录的机器。作为服务运行，用 bee 命令控制。",
+          "meta": "macOS · Linux · Windows · amd64 / arm64"
         }
       }
     },
@@ -860,7 +862,7 @@
         },
         "windows": {
           "question": "有 Windows 版吗？",
-          "answer": "即将推出。在那之前，macOS 上可以用这个 App 或命令行版，Linux 上可以用命令行版。"
+          "answer": "Windows 命令行版（Bee CLI）现已在 GitHub Releases 发布（支持 amd64 和 arm64）。Windows 桌面 App 仍在开发中；目前桌面 App 支持 macOS 12 及以上。"
         },
         "cli": {
           "question": "我已经在用命令行版 Bee，还能用 App 吗？",

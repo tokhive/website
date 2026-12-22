@@ -63,7 +63,7 @@ export function usageTokens(point: UsagePoint, v: NetVendor): number {
   return typeof value === "number" ? value : 0;
 }
 
-function servesVendor(data: PublicNetwork | null, v: NetVendor): boolean {
+export function servesVendor(data: PublicNetwork | null, v: NetVendor): boolean {
   if (!data) return false;
   return data.models.some((m) => m.vendor === v) || Object.values(data.usage).some((points) => points.some((p) => usageTokens(p, v) > 0));
 }
